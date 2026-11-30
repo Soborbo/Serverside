@@ -376,7 +376,8 @@ function kvPutCommands(hostnames, json, nsId) {
   return hostnames
     .map(
       (h) =>
-        `wrangler kv key put --namespace-id ${nsId} "${h}" '${compact.replace(/'/g, "'\\''")}'`
+        // --remote: wrangler v4 writes to the LOCAL store without it (2026-11-30, falpanelmester).
+        `wrangler kv key put --remote --namespace-id ${nsId} "${h}" '${compact.replace(/'/g, "'\\''")}'`
     )
     .join('\n');
 }
