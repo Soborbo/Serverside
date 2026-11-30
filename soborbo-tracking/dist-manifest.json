@@ -1,11 +1,11 @@
 {
   "_comment": "GENERÁLT — ne szerkeszd kézzel. Forrás: scripts/gen-dist-manifest.mjs. A `version` a package.json-é; a hash-ek sorvég-normalizáltak (CRLF→LF).",
   "name": "soborbo-tracking",
-  "version": "6.19.0",
+  "version": "6.19.1",
   "file_count": 32,
   "files": {
     "lib/config.ts": {
-      "sha256": "0109bb43bf6e0b4fc341e70b206a78bcd58288086d248ef67618512edd6bb30e",
+      "sha256": "ae7b12e1c3b97be7edd17f6343bde7b22dd31f5fee917d8a3bc1c2ff7b337892",
       "bytes": 7886,
       "role": "browser"
     },
@@ -60,8 +60,8 @@
       "role": "browser"
     },
     "lib/events.ts": {
-      "sha256": "f101924da843b31ea6fa9b007635f907d4cea9a13d4f361a57d9592c6fe1ed87",
-      "bytes": 19749,
+      "sha256": "7c85f39c6f7652d10c321a883fb94788d22cba9ca3757d0ff1996ff6950df3de",
+      "bytes": 20383,
       "role": "browser"
     },
     "lib/gateway.ts": {
@@ -150,7 +150,7 @@
       "role": "browser"
     },
     "server/backend/gateway-dispatch.ts": {
-      "sha256": "385a4415dd3ff125506ea2d640b3c761001b3e98c74e246da2c896da7658a3ff",
+      "sha256": "d9311798adfee1319b4f1ec7c0931552669292dfddb691ff0572b050dbe567f0",
       "bytes": 38515,
       "role": "backend"
     },

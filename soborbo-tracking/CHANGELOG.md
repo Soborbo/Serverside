@@ -10,6 +10,22 @@ amit nem tudunk bizonyítani.
 
 ---
 
+## 6.19.1 (2026-11-30)
+
+### Javítás — `form_abandoned` (`lib/events.ts` `initFormAbandonTracking`)
+
+- **Inaktivitás, nem az első fókusz óta eltelt idő.** Eddig a 60 mp az első
+  mezőre kattintástól indult, és akkor is elsült, ha a látogató még gépelt, majd
+  beküldött — a lassú kitöltő kiesőként ÉS beküldőként is számított. Mostantól
+  minden fókusz és gépelés (`focusin`, `input`) újraindítja az időzítőt.
+- **Távozás az időzítő lejárta előtt is kiesés.** `pagehide`-on elsül, ha az
+  űrlapot elkezdték és nem küldték be. Eddig aki 60 mp-en belül elment — a
+  leggyakoribb kiesés — sosem számított.
+- Egy elkezdésre legfeljebb egy esemény. Az esemény alakja (`form_id`,
+  `last_field`, `session_id`) nem változott, GTM-oldali teendő nincs.
+
+---
+
 ## 6.19.0 (2026-11-03)
 
 Minor, mert egy eddig buildelhető konfiguráció mostantól build-hiba.

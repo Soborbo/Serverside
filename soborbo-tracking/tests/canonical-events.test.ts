@@ -91,3 +91,68 @@ describe('form_abandoned — last_field analytics-only hozzájárulással', () =
     }
   });
 });
+
+describe('form_abandoned — inactivity, pagehide, once per start', () => {
+  const setup = async () => {
+    const { initFormAbandonTracking } = await import('../lib/events');
+    setCkyConsent({ analytics: true, marketing: false });
+    const form = document.createElement('form');
+    const a = document.createElement('input'); a.name = 'name';
+    const b = document.createElement('input'); b.name = 'phone';
+    form.append(a, b);
+    document.body.appendChild(form);
+    const before = getDataLayer().filter((e) => e.event === 'form_abandoned').length;
+    const count = () => getDataLayer().filter((e) => e.event === 'form_abandoned').length - before;
+    const last = () => getDataLayer().filter((e) => e.event === 'form_abandoned').at(-1);
+    const stop = initFormAbandonTracking(form, 'contact', 1000);
+    return { form, a, b, count, last, stop };
+  };
+
+  it('an active filler past the timeout who submits is not an abandoner', async () => {
+    vi.useFakeTimers();
+    try {
+      const { form, a, b, count, stop } = await setup();
+      a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      vi.advanceTimersByTime(800);
+      a.dispatchEvent(new Event('input', { bubbles: true }));
+      vi.advanceTimersByTime(800);
+      b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      vi.advanceTimersByTime(800);
+      form.dispatchEvent(new Event('submit'));
+      vi.advanceTimersByTime(5000);
+      expect(count()).toBe(0);
+      stop(); form.remove();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('fires once after inactivity, with the last field', async () => {
+    vi.useFakeTimers();
+    try {
+      const { b, a, count, last, stop, form } = await setup();
+      a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      b.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      vi.advanceTimersByTime(1000);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(count()).toBe(1);
+      expect(last()?.last_field).toBe('phone');
+      expect(last()?.form_id).toBe('contact');
+      stop(); form.remove();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('leaving before the timeout counts; an untouched form does not', async () => {
+    vi.useFakeTimers();
+    try {
+      const s1 = await setup();
+      window.dispatchEvent(new Event('pagehide'));
+      expect(s1.count()).toBe(0);
+      s1.a.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+      vi.advanceTimersByTime(200);
+      window.dispatchEvent(new Event('pagehide'));
+      expect(s1.count()).toBe(1);
+      vi.advanceTimersByTime(5000);
+      expect(s1.count()).toBe(1);
+      s1.stop(); s1.form.remove();
+    } finally { vi.useRealTimers(); }
+  });
+});
