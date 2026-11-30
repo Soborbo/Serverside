@@ -382,17 +382,23 @@ export function initFormAbandonTracking(
   let lastField = '';
   let started = false;
 
-  const onFocus = (e: FocusEvent) => {
+  // Once per start: a fired abandon is not re-sent until the form is started again.
+  const fire = () => {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (!started) return;
+    started = false;
+    push({ event: 'form_abandoned', form_id: formId, last_field: lastField, session_id: getSessionId() });
+  };
+
+  // Inactivity, not time-since-first-focus: a slow but active filler is not an abandoner.
+  const onActivity = (e: Event) => {
     if (!canPush()) return;
     const name = (e.target as HTMLElement).getAttribute('name');
     if (!name) return;
     lastField = name;
-    if (!started) {
-      started = true;
-      timer = setTimeout(() => {
-        push({ event: 'form_abandoned', form_id: formId, last_field: lastField, session_id: getSessionId() });
-      }, timeoutMs);
-    }
+    started = true;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(fire, timeoutMs);
   };
 
   const onSubmit = () => {
@@ -400,14 +406,21 @@ export function initFormAbandonTracking(
     started = false;
   };
 
-  form.addEventListener('focusin', onFocus);
+  // Leaving before the timeout is the commonest abandon; without this it was never counted.
+  const onPageHide = () => fire();
+
+  form.addEventListener('focusin', onActivity);
+  form.addEventListener('input', onActivity);
   form.addEventListener('submit', onSubmit);
+  window.addEventListener('pagehide', onPageHide);
 
   // Cleanup function — call on route change or unmount
   return () => {
     if (timer) { clearTimeout(timer); timer = null; }
-    form.removeEventListener('focusin', onFocus);
+    form.removeEventListener('focusin', onActivity);
+    form.removeEventListener('input', onActivity);
     form.removeEventListener('submit', onSubmit);
+    window.removeEventListener('pagehide', onPageHide);
   };
 }
 
