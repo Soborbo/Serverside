@@ -439,3 +439,17 @@ describe('P6.4 — google_ads engedélyezve ⇒ EC-kontraktus kötelező', () =>
     expect(r.stderr).toContain('Figyelmeztetések');
   });
 });
+
+// wrangler v4: `kv key put` without --remote writes to the LOCAL store and exits 0,
+// so a copy-pasted kv-put.sh "succeeded" while the live KV stayed empty.
+describe('generate-site.mjs — kv-put.sh a TÁVOLI KV-ba ír', () => {
+  it('minden `wrangler kv key put` sor --remote', () => {
+    const r = runGen(baseConfig());
+    expect(r.status).toBe(0);
+    const puts = readFileSync(join(r.out, 'kv-put.sh'), 'utf8')
+      .split('\n')
+      .filter((l) => l.startsWith('wrangler kv key put'));
+    expect(puts.length).toBeGreaterThan(0);
+    for (const l of puts) expect(l).toContain('--remote');
+  });
+});
