@@ -1,0 +1,15 @@
+{
+  "_comment": "Generator input for painlessclearances.co.uk (Painless House Clearances Ltd, Bristol). Consent-only site for the sbo CMP, like falpanelmester: no Meta pixel / Google Ads account yet, both legs absent on purpose (generated without --new-site). Regenerate WITHOUT rotating the token: crm_token_sha256 is passed through; the plaintext lives only in the painless-clearances Worker secret TRACKING_GATEWAY_TOKEN. The /api/consent* zone routes are NOT in the generated routes.toml - see wrangler.toml. www 301s to the apex at the zone, so only the apex is configured.",
+  "site_id": "clearances",
+  "hostnames": [
+    "painlessclearances.co.uk"
+  ],
+  "country_code": "GB",
+  "currency": "GBP",
+  "require_consent": true,
+  "consent": {
+    "provider": "sbo",
+    "mode": "basic"
+  },
+  "crm_token_sha256": "286a03ddf3b18c1fe40e88b8a54e13419545db06511433e9f07f0e7358246725"
+}
