@@ -370,6 +370,24 @@ zone_name = "albertkartevoirtas.hu"
 pattern = "www.albertkartevoirtas.hu/api/consent*"
 zone_name = "albertkartevoirtas.hu"
 #
+# Barbara Massage Therapy (barbaramassagetherapy.co.uk) — 2026-11-30, sbo site like
+# albertkartevoirtas (template clone, site Worker on a www pattern route + GATEWAY
+# binding). /api/event/* from routes.toml; /api/consent* by hand (sbo banner).
+# SITE_CONFIG KV: www + apex (site_id: barbaramassagetherapy, GB/GBP, meta pixel
+# 2971207193160803). SMOKE_SITES: not yet (no smoke-cron row produced).
+[[routes]]
+pattern = "www.barbaramassagetherapy.co.uk/api/event/*"
+zone_name = "barbaramassagetherapy.co.uk"
+[[routes]]
+pattern = "barbaramassagetherapy.co.uk/api/event/*"
+zone_name = "barbaramassagetherapy.co.uk"
+[[routes]]
+pattern = "www.barbaramassagetherapy.co.uk/api/consent*"
+zone_name = "barbaramassagetherapy.co.uk"
+[[routes]]
+pattern = "barbaramassagetherapy.co.uk/api/consent*"
+zone_name = "barbaramassagetherapy.co.uk"
+#
 # Hét 6-7: SkinLab + Life Story Video
 # [[routes]]
 # pattern = "skinlab.hu/api/event/*"
