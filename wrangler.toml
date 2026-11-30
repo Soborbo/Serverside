@@ -340,6 +340,17 @@ zone_name = "exquisitelaser.co.uk"
 pattern = "www.exquisitelaser.co.uk/api/consent*"
 zone_name = "exquisitelaser.co.uk"
 #
+# Falpanelmester (falpanelmester.hu) — 2026-11-30, consent-only (sbo), like exquisite-laser.
+# Site Worker on a custom domain; www 301s to the apex at the zone (Single Redirect),
+# so only apex routes. /api/consent* added by hand (not in the generated routes.toml).
+# SITE_CONFIG KV: falpanelmester.hu (site_id: falpanelmester).
+[[routes]]
+pattern = "falpanelmester.hu/api/event/*"
+zone_name = "falpanelmester.hu"
+[[routes]]
+pattern = "falpanelmester.hu/api/consent*"
+zone_name = "falpanelmester.hu"
+#
 # Albert Kártevőirtás (albertkartevoirtas.hu) — 2026-11-20, sbo site like
 # exquisite (template clone, site Worker on a custom domain + GATEWAY binding).
 # /api/event/* from routes.toml; /api/consent* by hand (sbo banner, same-origin).
