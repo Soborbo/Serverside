@@ -1,11 +1,11 @@
 {
   "_comment": "GENERÁLT — ne szerkeszd kézzel. Forrás: scripts/gen-dist-manifest.mjs. A `version` a package.json-é; a hash-ek sorvég-normalizáltak (CRLF→LF).",
   "name": "soborbo-tracking",
-  "version": "6.19.1",
+  "version": "6.20.0",
   "file_count": 32,
   "files": {
     "lib/config.ts": {
-      "sha256": "ae7b12e1c3b97be7edd17f6343bde7b22dd31f5fee917d8a3bc1c2ff7b337892",
+      "sha256": "e18937a191013d0b968e032eeb773639d209ef7571c232dbe16c1c5e0718f355",
       "bytes": 7886,
       "role": "browser"
     },
@@ -65,8 +65,8 @@
       "role": "browser"
     },
     "lib/gateway.ts": {
-      "sha256": "af6d8b4daab21771fbd7bee9933c87961d56977e4a12c0ccacde50c74a0c58e8",
-      "bytes": 37503,
+      "sha256": "64d5697c867b624ff829e89963718a6a69d3a113876e481547e0d38fe2cbb2ef",
+      "bytes": 38136,
       "role": "browser"
     },
     "lib/google-click-id.ts": {
@@ -75,13 +75,13 @@
       "role": "browser"
     },
     "lib/index.ts": {
-      "sha256": "8fb6c3df6c94d0bf5c84e0173313dd47830b5a3d7454292136142b28b0f44e79",
-      "bytes": 30733,
+      "sha256": "0d29eaca9839674d39d604831bd464884c810ce1148f564b7fe4f5e27498ba46",
+      "bytes": 30757,
       "role": "browser"
     },
     "lib/observability.ts": {
-      "sha256": "05ec3cd844aa0a10609945ad0d066308dca613cceff3ae0258093d2e476b0134",
-      "bytes": 8840,
+      "sha256": "fa50d5d7f4163178b1ccaf321fbe046b8cea612bdd04feab5a4a237bd0c49087",
+      "bytes": 9119,
       "role": "browser"
     },
     "lib/persistence.ts": {
@@ -140,8 +140,8 @@
       "role": "browser"
     },
     "components/Tracking.astro": {
-      "sha256": "e6cffff652ae5db5b464b7bd011c7815e8607026686cc5eb28ec7f0fe4e31596",
-      "bytes": 10066,
+      "sha256": "d53a6937edc6806794449d10783b697e3590ca7800e1b9011d501f70ff00be54",
+      "bytes": 11667,
       "role": "browser"
     },
     "components/TrackingNoscript.astro": {
@@ -150,7 +150,7 @@
       "role": "browser"
     },
     "server/backend/gateway-dispatch.ts": {
-      "sha256": "d9311798adfee1319b4f1ec7c0931552669292dfddb691ff0572b050dbe567f0",
+      "sha256": "99da8adeee3b8f67db3dfd21383010021b68ec7912da31db2d478401b4c631ca",
       "bytes": 38515,
       "role": "backend"
     },

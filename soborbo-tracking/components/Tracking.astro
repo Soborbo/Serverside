@@ -47,6 +47,31 @@ if (isSbo) {
 }
 ---
 
+<script is:inline>
+  /* Mérés-elnyomás (6.20.0) — automatizált és belső böngésző kiszűrése.
+     A GTM (GA4, Ads, Meta pixel) és a böngésző→gateway beacon NEM indul, ha:
+       · a böngésző automatizált (navigator.webdriver === true: Playwright,
+         Puppeteer, Selenium) — kivéve, ha a teszt kifejezetten mérést akar:
+         page.addInitScript(() => { window.__sboAllowAutomation = true })
+       · a böngésző belsőnek van jelölve: `?sbo_internal=1` beállítja (1 év),
+         `?sbo_internal=0` törli az `sbo_internal` sütit.
+     A dataLayer-pusholás változatlan (az e2e szerződés-tesztek arra építenek),
+     csak semmi nem viszi el. A szerveroldali űrlap-láb (backend → gateway)
+     ettől független. Hiba esetén NEM nyomunk el (fail-open a mérés felé). */
+  (function(w,d){
+    var s = false;
+    try {
+      var q = new URLSearchParams(w.location.search).get('sbo_internal');
+      if (q === '1') d.cookie = 'sbo_internal=1; Max-Age=31536000; Path=/; SameSite=Lax; Secure';
+      else if (q === '0') d.cookie = 'sbo_internal=; Max-Age=0; Path=/; SameSite=Lax; Secure';
+      var internal = q === '1' || (q !== '0' && /(?:^|;\s*)sbo_internal=1(?:;|$)/.test(d.cookie));
+      var automated = w.navigator.webdriver === true && w.__sboAllowAutomation !== true;
+      s = internal || automated;
+    } catch (e) { s = false; }
+    w.__sboSuppressed = s;
+  })(window, document);
+</script>
+
 {cookieYesId && (
   <script is:inline id="cookieyes" type="text/javascript"
     src={`https://cdn-cookieyes.com/client_data/${cookieYesId}/script.js`} />
@@ -73,7 +98,7 @@ if (isSbo) {
 
 {!isSbo && (
   <script is:inline define:vars={{ gtmId }}>
-    (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    if (!window.__sboSuppressed) (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
@@ -109,7 +134,8 @@ if (isSbo) {
       /* Idempotens GTM-loader — a boot ÉS a banner (pozitív döntés után) hívja. */
       var loaded = false;
       w.__sboLoadGtm = function(){
-        if (loaded) return; loaded = true;
+        /* Elnyomott (automatizált/belső) böngésző: a GTM nem töltődik (6.20.0). */
+        if (loaded || w.__sboSuppressed === true) return; loaded = true;
         w.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
         var f = d.getElementsByTagName('script')[0], j = d.createElement('script');
         j.async = true;

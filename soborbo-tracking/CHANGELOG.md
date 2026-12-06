@@ -10,6 +10,36 @@ amit nem tudunk bizonyítani.
 
 ---
 
+## 6.20.0 (2026-12-06)
+
+Minor, mert új, viselkedést változtató kapu kerül a GTM és a böngésző-beacon elé.
+
+### Új — automatizált és belső böngésző nem mér (`components/Tracking.astro`, `lib/gateway.ts`)
+
+Ok: a lomtalan.hu GA4-ében 2026 novemberében kb. 1 400 hamis munkamenet és
+~590 hamis kulcsesemény jött tesztfuttatásokból (Bristol + amerikai
+adatközpontok, desktop Chrome, Direct csatorna) — a valós forgalom többszöröse.
+
+- A `<Tracking />` ELSŐ inline szkriptje (a CookieYes és a consent-boot előtt)
+  beállítja a `window.__sboSuppressed` jelzőt, ha
+  · `navigator.webdriver === true` (Playwright/Puppeteer/Selenium), vagy
+  · a böngésző belsőnek van jelölve: `?sbo_internal=1` → 1 éves `sbo_internal`
+    süti; `?sbo_internal=0` törli.
+- Elnyomásnál a GTM nem töltődik (mindkét ág: cookieyes és sbo `__sboLoadGtm`),
+  és a `sendToWorker` nem küld beacont — `TRK-1007` (info) diagnosztikát ír.
+- **A dataLayer változatlan** — a site-ok e2e szerződés-tesztjei (localhost,
+  hálózat stubolva) a dataLayer-pusholást ellenőrzik, ezért ezek nem változnak.
+- Kiskapu a mérést igénylő automatizált tesztnek:
+  `page.addInitScript(() => { window.__sboAllowAutomation = true })`.
+- Hiba esetén fail-open (nincs elnyomás).
+- NEM érinti: a szerveroldali űrlap-lábat (site backend → gateway
+  `/conversion-server`) és a CRM-et — automatizált űrlapküldés továbbra is
+  valódi leadként érkezik.
+
+Site-oldali teendő: re-vendor. GTM/GA4-oldali teendő nincs.
+
+---
+
 ## 6.19.1 (2026-11-30)
 
 ### Javítás — `form_abandoned` (`lib/events.ts` `initFormAbandonTracking`)

@@ -717,7 +717,22 @@ function withExternalId(userData: UserData | undefined): UserData | undefined {
  * acceptable for low-risk click events; the gateway's D1 ledger is the ground
  * truth either way.)
  */
+/**
+ * Mérés-elnyomás (6.20.0): a `<Tracking />` inline bootja állítja be
+ * (`window.__sboSuppressed`) automatizált (`navigator.webdriver`) vagy belsőnek
+ * jelölt (`sbo_internal` süti) böngészőben. Ilyenkor a GTM sem töltődik.
+ * A boot nélküli környezetben (unit teszt, régi layout) `false` — fail-open.
+ */
+export function isTrackingSuppressed(): boolean {
+  return typeof window !== 'undefined'
+    && (window as unknown as { __sboSuppressed?: unknown }).__sboSuppressed === true;
+}
+
 export async function sendToWorker(payload: ConversionPayload): Promise<boolean> {
+  if (isTrackingSuppressed()) {
+    report('GATEWAY_SUPPRESSED', { event_name: payload.event_name });
+    return false;
+  }
   if (SERVER_INGRESS_ONLY_EVENTS.has(payload.event_name) || !BROWSER_GATEWAY_EVENTS.has(payload.event_name)) {
     report('GATEWAY_SERVER_ONLY_EVENT', { event_name: payload.event_name });
     return false;
