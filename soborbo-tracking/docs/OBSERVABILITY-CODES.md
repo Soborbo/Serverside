@@ -26,6 +26,7 @@ reported by `lib/observability.ts` with a **stable code**, three ways:
 | `TRK-1003` | info | `sendBeacon` unavailable/failed → used `fetch` keepalive | Usually benign (browser/UA), watch if it becomes constant |
 | `TRK-1005` | error | **Server-ingress-only event blocked from browser dispatch** | A wiring bug: form/lead/purchase conversions must be dispatched by the SITE BACKEND (`server/backend/`). The block prevented a guaranteed gateway 403 — fix the call site, don't bypass the guard |
 | `TRK-1006` | error | **Gateway rejected the dispatch** (non-2xx on the fetch fallback) | 403 = Origin not allow-listed / gated event; 429 = rate limit; 404 = hostname missing from SITE_CONFIG KV. The conversion did NOT land |
+| `TRK-1007` | info | Browser dispatch **suppressed on purpose** (6.20.0): automated browser (`navigator.webdriver`) or one marked internal with `?sbo_internal=1` | Expected during e2e/QA runs and in the owner's own browser. A spike from real visitors would mean a browser started reporting `webdriver` — check the UA mix |
 | `TRK-3001` | error | **PII-shaped key blocked from a dataLayer push** | A code change started pushing raw PII — a GDPR regression. Fix the push; route PII via `setUserDataForEC()` |
 
 > `TRK-1xxx` = worker connection, `TRK-3xxx` = data integrity.

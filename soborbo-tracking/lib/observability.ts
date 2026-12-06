@@ -26,6 +26,8 @@ export const TRACKING_CODES = {
   GATEWAY_BEACON_FALLBACK: { code: 'TRK-1003', severity: 'info',  message: 'sendBeacon unavailable/failed; used fetch keepalive' },
   GATEWAY_SERVER_ONLY_EVENT: { code: 'TRK-1005', severity: 'error', message: 'Server-ingress-only event blocked from browser dispatch — the site BACKEND must send it via /api/event/conversion-server' },
   GATEWAY_REJECTED:        { code: 'TRK-1006', severity: 'error', message: 'Gateway rejected the dispatch (non-2xx HTTP status) — the conversion did NOT land' },
+  // 6.20.0 — szándékos elnyomás (automatizált böngésző vagy `sbo_internal` süti), NEM hiba.
+  GATEWAY_SUPPRESSED:      { code: 'TRK-1007', severity: 'info',  message: 'Browser dispatch suppressed: automated (navigator.webdriver) or internal (sbo_internal) browser' },
   // 3xxx — data integrity
   PII_IN_DATALAYER:        { code: 'TRK-3001', severity: 'error', message: 'PII-shaped key blocked from a dataLayer push' },
   // 4xxx — saját CMP (Fázis 2). A consent-POST kudarca SOSEM néma: a kliens az

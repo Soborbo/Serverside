@@ -58,6 +58,7 @@ export {
 // Browser-path gateway dispatch — also available for direct use (guarded).
 export {
   sendToWorker,
+  isTrackingSuppressed,
   collectAttribution,
   getMarketingConsentState,
   setEntryContextProvider,
