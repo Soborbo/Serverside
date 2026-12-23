@@ -24,6 +24,8 @@ describe('<ConsentBanner /> forrás', () => {
   it('a 2026-09-a töredékeket tölti, nem a régi 2026-08-a kész szöveget', () => {
     expect(SRC).toContain("from '../consent-texts/2026-09-a/hu.json'");
     expect(SRC).toContain("from '../consent-texts/2026-09-a/en.json'");
+    expect(SRC).toContain("from '../consent-texts/2026-09-a/fr.json'");
+    expect(SRC).toContain("from '../consent-texts/2026-09-a/nl.json'");
     expect(SRC).not.toContain('2026-08-a');
   });
 

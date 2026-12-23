@@ -1,0 +1,49 @@
+{
+  "_comment": "Same fragments as en.json, translated (added in 6.23.0). See en.json for the assembly rules. NEVER EDIT IN PLACE once a site has shown it: a copy change is a new version directory and a re-consent trigger.",
+  "version": "2026-09-a",
+  "lang": "nl",
+  "banner": {
+    "title": "Help ons deze site te verbeteren",
+    "lead": "We gebruiken altijd de cookies die nodig zijn om de site te laten werken.",
+    "analytics": "Met je toestemming gebruiken we ook {list} om te zien welke pagina’s bezoekers helpen en waar ze vastlopen.",
+    "marketing": "We meten ook onze advertenties: {list}.",
+    "none": "We gebruiken geen andere cookies.",
+    "transfer": "Een deel van deze gegevens wordt in de Verenigde Staten verwerkt door {orgs}.",
+    "accept": "Accepteren",
+    "reject": "Weigeren",
+    "settings": "Instellingen"
+  },
+  "panel": {
+    "title": "Cookie-instellingen",
+    "intro": "Je kunt per categorie kiezen en je keuze altijd wijzigen via de link “Cookie-instellingen” onderaan elke pagina.",
+    "save": "Keuze opslaan",
+    "accept_all": "Alles accepteren",
+    "reject_all": "Alles weigeren",
+    "categories": {
+      "necessary": {
+        "label": "Strikt noodzakelijk",
+        "always_on": "Altijd actief",
+        "body": "Nodig om de site te laten werken (beveiliging, formulieren, het onthouden van je cookiekeuze). Hiervoor vragen we geen toestemming, omdat de site zonder deze cookies niet te gebruiken is."
+      },
+      "analytics": {
+        "label": "Statistieken",
+        "body": "Hoe bezoekers de site gebruiken: welke pagina’s nuttig zijn en waar ze vastlopen. Hulpmiddelen: {list}.",
+        "none": "We gebruiken geen statistische cookies."
+      },
+      "marketing": {
+        "label": "Marketing",
+        "body": "Meten of onze advertenties aanvragen opleveren. Hulpmiddelen: {list}.",
+        "none": "We gebruiken geen marketingcookies."
+      }
+    },
+    "policy_link": "Privacyverklaring"
+  },
+  "footer_link": "Cookie-instellingen",
+  "_copy_rules": [
+    "FORBIDDEN: “if you reject, no data goes to any third party” — false under advanced Consent Mode.",
+    "FORBIDDEN: “you won't get irrelevant ads” — a promise, not a fact.",
+    "REQUIRED: third parties BY NAME — the fragments are filled from lib/consent-vendors.ts, never “our partners”.",
+    "REQUIRED: the US transfer sentence whenever a listed tool transfers to the US.",
+    "Benefit-framed and human, never a threat or a guilt trip."
+  ]
+}

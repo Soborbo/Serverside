@@ -1,12 +1,12 @@
 {
   "_comment": "GENERÁLT — ne szerkeszd kézzel. Forrás: scripts/gen-dist-manifest.mjs. A `version` a package.json-é; a hash-ek sorvég-normalizáltak (CRLF→LF).",
   "name": "soborbo-tracking",
-  "version": "6.20.0",
+  "version": "6.23.0",
   "file_count": 32,
   "files": {
     "lib/config.ts": {
-      "sha256": "e18937a191013d0b968e032eeb773639d209ef7571c232dbe16c1c5e0718f355",
-      "bytes": 7886,
+      "sha256": "562f1b9382b3bf3d2f6c9c2791aa575f297d943c80f18762712f831f96a5e5c0",
+      "bytes": 7913,
       "role": "browser"
     },
     "lib/consent-banner-a11y.ts": {
@@ -35,8 +35,8 @@
       "role": "browser"
     },
     "lib/consent-vendors.ts": {
-      "sha256": "cc75d96f120ed1ed1aa2d1814ce375541c116e49347d7550ef7fb8c08e8728fc",
-      "bytes": 8791,
+      "sha256": "0f4eafb6f0d0e01d9d4141b021fe9b6ff90abd9b00ba72e7dcb6288d3e63f3f4",
+      "bytes": 9646,
       "role": "browser"
     },
     "lib/consent.ts": {
@@ -105,8 +105,8 @@
       "role": "browser"
     },
     "components/ConsentBanner.astro": {
-      "sha256": "2f912410e1aca3d6d11ff99bc29a97e3a7d05b7882aabf364b71deeb821015ca",
-      "bytes": 12586,
+      "sha256": "92795831e4a1b46f5347566d05503d50b968fd42d0a29a244655efd22adbab87",
+      "bytes": 12827,
       "role": "browser"
     },
     "components/ConversionCommit.astro": {
@@ -115,8 +115,8 @@
       "role": "browser"
     },
     "components/CookiePolicy.astro": {
-      "sha256": "b3bb75004cc55b08fb970e7d39c686a50fd691ba94278fefb81bae1c118d9796",
-      "bytes": 8480,
+      "sha256": "f7c22cf64bd45356ea9e6909620008119873e90b170a47861e8ee4e1ea04b7da",
+      "bytes": 10179,
       "role": "browser"
     },
     "components/CookieYesEqualButtons.astro": {
@@ -150,7 +150,7 @@
       "role": "browser"
     },
     "server/backend/gateway-dispatch.ts": {
-      "sha256": "99da8adeee3b8f67db3dfd21383010021b68ec7912da31db2d478401b4c631ca",
+      "sha256": "d23510c120fd8696a16849e575f9bae7163419466e0010724c443afcd6defdc7",
       "bytes": 38515,
       "role": "backend"
     },

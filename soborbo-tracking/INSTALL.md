@@ -346,8 +346,8 @@ changes when set to `sbo`:
   `204`, not `403`.
 - `<ConsentBanner policyHref=... />` goes at the end of `<body>`; a footer link
   with `data-sb-consent-open` is the withdrawal path on every page.
-- Multi-language sites (one build, many locales): pass `lang="hu" | "en"` per
-  page to pick the banner copy (default: `PUBLIC_TRACKING_LOCALE`). The
+- Multi-language sites (one build, many locales): pass `lang="hu" | "en" | "fr" | "nl"`
+  per page to pick the banner copy (default: `PUBLIC_TRACKING_LOCALE`). The
   consent-log `lang` column independently records the PAGE language
   (`<html lang>`), narrowed to the gateway's `xx` / `xx-YY` shape (`zh-Hant` →
   `zh`); with no `lang` attribute it falls back to the build locale.

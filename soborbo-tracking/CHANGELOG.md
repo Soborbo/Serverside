@@ -10,6 +10,33 @@ amit nem tudunk bizonyítani.
 
 ---
 
+## 6.23.0 (2026-12-23)
+
+A 6.21.0 és a 6.22.0 nyitott PR-ek (#166, #168) száma, ezért ez a kiadás 6.23.0.
+
+### Új — a süti-sáv és a süti-tábla franciául és hollandul
+
+- `<ConsentBanner lang>` és `<CookiePolicy lang>`: `hu | en | fr | nl`; a
+  `PUBLIC_TRACKING_LOCALE` is elfogadja az `fr` és `nl` értéket.
+- Új szövegfájlok: `consent-texts/2026-09-a/fr.json`, `nl.json`. A meglévő `hu`
+  és `en` sávszöveg bitre változatlan, a szövegverzió ezért marad `2026-09-a`.
+- ⚠️ A francia és a holland szöveg fordítás, jogász még nem nézte át.
+
+### Javítás — magyar belső jegyzet jelent meg a közzétett süti-táblában
+
+A `why_not_purged` egyetlen, ékezet nélküli magyar fejlesztői jegyzet volt, és a
+`<CookiePolicy />` minden nyelven azt írta ki. Mostantól a látogatónak szól, négy
+nyelven. A `sb_uid` kétnyelvű továbbítás-szövege és a Hotjar országneve is
+nyelvenkénti. Inventory-verzió: `2026-12-a`. Őr: `tests/cookie-inventory-parity.test.ts`.
+
+Site-oldali teendő: re-vendor. Többnyelvű site-on a francia és holland oldalak
+`lang="fr"` / `lang="nl"` értéket kapnak. Ahol ezek az oldalak eddig ANGOL sávot
+mutattak élesben, ott a váltással együtt emelni kell a policy-verziót: a
+consent_log `lang` oszlopa az OLDAL nyelve, a szövegverzió pedig nem változik,
+így másképp nem különböztethető meg, melyik szöveget olvasta a látogató.
+
+---
+
 ## 6.20.0 (2026-12-06)
 
 Minor, mert új, viselkedést változtató kapu kerül a GTM és a böngésző-beacon elé.
