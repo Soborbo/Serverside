@@ -36,18 +36,20 @@ const CONSENT_STATE = fileURLToPath(new URL('../soborbo-tracking/lib/consent-sbo
 const INVENTORY = fileURLToPath(new URL('../soborbo-tracking/consent-texts/cookie-inventory.json', import.meta.url));
 
 type Storage = 'cookie' | 'localStorage' | 'sessionStorage';
+type Localized = Record<'hu' | 'en' | 'fr' | 'nl', string>;
+const LANGS = ['hu', 'en', 'fr', 'nl'] as const;
 type Entry = {
   name: string;
   match: 'exact' | 'prefix';
   storage: Storage;
   category: 'necessary' | 'analytics' | 'marketing';
-  issuer: string;
-  lifetime: { hu: string; en: string };
-  transfer: string | null;
+  issuer: string | Localized;
+  lifetime: Localized;
+  transfer: string | Localized | null;
   purged_on_withdrawal: boolean;
   provider: 'any' | 'sbo' | 'cookieyes';
-  why_not_purged?: string;
-  purpose: { hu: string; en: string };
+  why_not_purged?: Localized;
+  purpose: Localized;
 };
 
 const inventory = JSON.parse(readFileSync(INVENTORY, 'utf8')) as { version: string; entries: Entry[] };
@@ -175,7 +177,7 @@ describe('süti-tábla ↔ purge-kód paritás', () => {
   it('a NEM törölt bejegyzések indoklása kötelező és nem lehet üres', () => {
     const unexplained = inventory.entries
       .filter((e) => !e.purged_on_withdrawal)
-      .filter((e) => !e.why_not_purged || e.why_not_purged.trim().length < 20)
+      .filter((e) => LANGS.some((l) => (e.why_not_purged?.[l] ?? '').trim().length < 20))
       .map((e) => e.name);
     expect(unexplained, 'egy nem törölt süti lehet védhető, de nem lehet kimondatlan').toEqual([]);
   });
@@ -188,20 +190,33 @@ describe('süti-tábla ↔ purge-kód paritás', () => {
     expect(byName.has(`cookie:${name}`), `a ${name} süti nincs a közzéteendő táblában`).toBe(true);
   });
 
-  it('minden bejegyzés kitölti a kötelező mezőket, MINDKÉT nyelven', () => {
+  it('minden bejegyzés kitölti a kötelező mezőket, MIND A NÉGY nyelven', () => {
     for (const e of inventory.entries) {
       expect(e.name, 'név').toBeTruthy();
       expect(['exact', 'prefix']).toContain(e.match);
       expect(['cookie', 'localStorage', 'sessionStorage']).toContain(e.storage);
       expect(['necessary', 'analytics', 'marketing']).toContain(e.category);
       expect(e.issuer, `${e.name}: kiállító`).toBeTruthy();
-      expect(e.lifetime?.hu, `${e.name}: magyar élettartam`).toBeTruthy();
-      expect(e.lifetime?.en, `${e.name}: angol élettartam`).toBeTruthy();
+      for (const l of LANGS) {
+        expect(e.lifetime?.[l], `${e.name}: élettartam (${l})`).toBeTruthy();
+        expect(e.purpose?.[l]?.length ?? 0, `${e.name}: cél (${l})`).toBeGreaterThan(20);
+      }
       // A `transfer` LEHET null (nincs továbbítás) — de a mezőnek léteznie kell,
       // különben nem tudjuk, hogy „nincs" vagy „nem néztük meg".
       expect(e, `${e.name}: transfer mező`).toHaveProperty('transfer');
-      expect(e.purpose?.hu?.length ?? 0, `${e.name}: magyar cél`).toBeGreaterThan(20);
-      expect(e.purpose?.en?.length ?? 0, `${e.name}: angol cél`).toBeGreaterThan(20);
+    }
+  });
+
+  it('a nem magyar szövegekbe nem szivárog magyar (6.22-ig a why_not_purged belső jegyzet volt)', () => {
+    // Az angol, francia és holland táblában is a magyar, ékezet nélküli indoklás jelent meg.
+    const HU = /[őűŐŰ]|\b(hogy|nem|vagy|egy|dontes|döntés|torol|töröl|visszavonas|visszavonás|süti|suti|csak)\b/i;
+    for (const e of inventory.entries) {
+      for (const v of [e.issuer, e.transfer, e.why_not_purged, e.lifetime, e.purpose]) {
+        if (!v) continue;
+        for (const l of ['en', 'fr', 'nl'] as const) {
+          expect(typeof v === 'string' ? v : v[l], `${e.name} (${l})`).not.toMatch(HU);
+        }
+      }
     }
   });
 
@@ -247,6 +262,8 @@ describe('süti-tábla ↔ purge-kód paritás', () => {
       const en = byName.get('sb_tracking')?.lifetime.en ?? '';
       expect(hu, 'sb_tracking magyar élettartam').toContain(`${nums.EXPIRY_DAYS} nap`);
       expect(en, 'sb_tracking angol élettartam').toContain(`${nums.EXPIRY_DAYS} day`);
+      expect(byName.get('sb_tracking')?.lifetime.fr).toContain(`${nums.EXPIRY_DAYS} jours`);
+      expect(byName.get('sb_tracking')?.lifetime.nl).toContain(`${nums.EXPIRY_DAYS} dagen`);
     });
 
     // A `sb_first_touch` EGYSZER íródik ki (`if (lsGet(FIRST_TOUCH_KEY)) return;`),
@@ -260,6 +277,8 @@ describe('süti-tábla ↔ purge-kód paritás', () => {
         expect(e, `${key} hiányzik a táblából`).toBeDefined();
         expect(e?.lifetime.hu).toMatch(/nincs id/i);
         expect(e?.lifetime.en).toMatch(/no time-based expiry/i);
+        expect(e?.lifetime.fr).toMatch(/pas d’expiration/i);
+        expect(e?.lifetime.nl).toMatch(/geen vervaltermijn/i);
         // …és a visszavonás tényleg törli — különben a fenti mondat féligazság.
         expect(e?.purged_on_withdrawal, `${key}: a visszavonásnak törölnie kell`).toBe(true);
       });
@@ -353,7 +372,7 @@ describe('süti-tábla ↔ purge-kód paritás', () => {
       const e = inventory.entries.find((x) => x.name === 'cookieyes-consent');
       expect(e?.provider).toBe('cookieyes');
       expect(e?.purged_on_withdrawal).toBe(false);
-      expect((e?.why_not_purged ?? '').length).toBeGreaterThan(20);
+      for (const l of LANGS) expect((e?.why_not_purged?.[l] ?? '').length).toBeGreaterThan(20);
     });
   });
 

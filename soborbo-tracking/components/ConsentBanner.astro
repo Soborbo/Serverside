@@ -22,29 +22,33 @@ import {
   type ConsentBannerTexts,
 } from '../lib/consent-banner-ui';
 import { trackingConfig } from '../lib/config';
-import { composeBannerTexts, parseVendors, type VendorTextTemplate } from '../lib/consent-vendors';
+import { composeBannerTexts, parseVendors, type ConsentLang, type VendorTextTemplate } from '../lib/consent-vendors';
 import huTexts from '../consent-texts/2026-09-a/hu.json';
 import enTexts from '../consent-texts/2026-09-a/en.json';
+import frTexts from '../consent-texts/2026-09-a/fr.json';
+import nlTexts from '../consent-texts/2026-09-a/nl.json';
 
 interface Props {
   /** Az adatkezelési tájékoztató útvonala (a panel alján hivatkozva). */
   policyHref?: string;
   /**
-   * A banner szövegének nyelve (6.14.0). A kit szövege magyar és angol; egy
-   * többnyelvű site (skinlab: 9 nyelv, egy build) oldalanként adja át — a
-   * magyar oldalakon `hu`, minden más nyelven `en`. Alapból a build-szintű
+   * A banner szövegének nyelve (6.14.0). A kit szövege magyar, angol,
+   * francia és holland (fr, nl: 6.23.0); egy
+   * többnyelvű site (skinlab: 9 nyelv, egy build) oldalanként adja át,
+   * a hiányzó nyelveken `en`-t. Alapból a build-szintű
    * `trackingConfig.locale` (PUBLIC_TRACKING_LOCALE), tehát egynyelvű site-on
    * nincs teendő. A consent_log `lang` oszlopa ettől FÜGGETLENÜL az OLDAL
    * nyelvét kapja (`<html lang>`), lásd a szkriptben.
    */
-  lang?: 'hu' | 'en';
+  lang?: ConsentLang;
 }
 const { policyHref = '/adatkezelesi-tajekoztato', lang = trackingConfig.locale } = Astro.props;
 
 // A szöveg a site PUBLIC_TRACKING_VENDORS listájából áll össze (lib/consent-vendors.ts).
 // BUILD-időben strict: egy ismeretlen eszköz-azonosító itt hangos build-hiba.
 const vendors = parseVendors(import.meta.env.PUBLIC_TRACKING_VENDORS, { strict: true });
-const template = (lang === 'hu' ? huTexts : enTexts) as VendorTextTemplate;
+const TEMPLATES = { hu: huTexts, en: enTexts, fr: frTexts, nl: nlTexts } as Record<ConsentLang, VendorTextTemplate>;
+const template = TEMPLATES[lang] ?? TEMPLATES.en;
 const texts: ConsentBannerTexts = composeBannerTexts(template, vendors);
 // Opcionális A/B teszt (b3): ha a site megad egy B-címet, az oldalbetöltések
 // fele ezt a címet és a balról beúszó kártyát látja. Üres = nincs teszt.

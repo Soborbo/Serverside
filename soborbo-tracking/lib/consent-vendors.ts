@@ -23,12 +23,15 @@
 
 export type VendorCategory = 'analytics' | 'marketing';
 
+/** A nyelvek, amelyeken a banner és a süti-tábla szövege létezik (fr, nl: 6.23.0). */
+export type ConsentLang = 'hu' | 'en' | 'fr' | 'nl';
+
 export interface VendorDef {
   category: VendorCategory;
   /** A banner listájában megjelenő RÖVID név (a banner rövidsége az elfogadás egyik fő tényezője). */
-  label: { hu: string; en: string };
+  label: Record<ConsentLang, string>;
   /** A panel kategória-leírásában megjelenő, magyarázó név (ha eltér a rövidtől). */
-  detail?: { hu: string; en: string };
+  detail?: Record<ConsentLang, string>;
   /** A cég, ami az adatot kapja — a harmadik fél NÉVVEL (ICO, NAIH). */
   org: string;
   /** Kerül-e adat az Egyesült Államokba (a transzfer-mondat ebből jön). */
@@ -44,43 +47,50 @@ export interface VendorDef {
 export const VENDORS: Readonly<Record<string, VendorDef>> = {
   ga4: {
     category: 'analytics',
-    label: { hu: 'Google Analytics', en: 'Google Analytics' },
+    label: { hu: 'Google Analytics', en: 'Google Analytics', fr: 'Google Analytics', nl: 'Google Analytics' },
     org: 'Google',
     usTransfer: true,
   },
   clarity: {
     category: 'analytics',
-    label: { hu: 'Microsoft Clarity', en: 'Microsoft Clarity' },
+    label: { hu: 'Microsoft Clarity', en: 'Microsoft Clarity', fr: 'Microsoft Clarity', nl: 'Microsoft Clarity' },
     org: 'Microsoft',
     usTransfer: true,
     inventoryVendor: 'clarity',
   },
   hotjar: {
     category: 'analytics',
-    label: { hu: 'Hotjar', en: 'Hotjar' },
+    label: { hu: 'Hotjar', en: 'Hotjar', fr: 'Hotjar', nl: 'Hotjar' },
     org: 'Hotjar',
     usTransfer: false,
     inventoryVendor: 'hotjar',
   },
   google_ec: {
     category: 'marketing',
-    label: { hu: 'Google (bővített konverziók)', en: 'Google (enhanced conversions)' },
+    label: {
+      hu: 'Google (bővített konverziók)',
+      en: 'Google (enhanced conversions)',
+      fr: 'Google (suivi avancé des conversions)',
+      nl: 'Google (geavanceerde conversies)',
+    },
     detail: {
       hu: 'Google bővített konverziók (az ajánlatkérés egyeztetése a Google hirdetésméréssel, titkosított – hash-elt – elérhetőséggel)',
       en: 'Google enhanced conversions (matching an enquiry to Google advertising measurement using hashed contact details)',
+      fr: 'suivi avancé des conversions Google (rapprochement d’une demande avec la mesure publicitaire de Google à l’aide de coordonnées hachées)',
+      nl: 'geavanceerde conversies van Google (een aanvraag koppelen aan de advertentiemeting van Google met gehashte contactgegevens)',
     },
     org: 'Google',
     usTransfer: true,
   },
   google_ads: {
     category: 'marketing',
-    label: { hu: 'Google Ads', en: 'Google Ads' },
+    label: { hu: 'Google Ads', en: 'Google Ads', fr: 'Google Ads', nl: 'Google Ads' },
     org: 'Google',
     usTransfer: true,
   },
   meta: {
     category: 'marketing',
-    label: { hu: 'Meta (Facebook, Instagram)', en: 'Meta (Facebook, Instagram)' },
+    label: { hu: 'Meta (Facebook, Instagram)', en: 'Meta (Facebook, Instagram)', fr: 'Meta (Facebook, Instagram)', nl: 'Meta (Facebook, Instagram)' },
     org: 'Meta',
     usTransfer: true,
   },
@@ -119,16 +129,18 @@ export function inventoryVendorsFor(vendors: readonly string[]): string[] {
   return vendors.map((v) => VENDORS[v]?.inventoryVendor).filter((v): v is string => Boolean(v));
 }
 
-function joinList(items: string[], lang: 'hu' | 'en'): string {
+const AND: Record<ConsentLang, string> = { hu: 'és', en: 'and', fr: 'et', nl: 'en' };
+
+function joinList(items: string[], lang: ConsentLang): string {
   if (items.length <= 1) return items.join('');
   const last = items[items.length - 1];
-  return `${items.slice(0, -1).join(', ')} ${lang === 'hu' ? 'és' : 'and'} ${last}`;
+  return `${items.slice(0, -1).join(', ')} ${AND[lang]} ${last}`;
 }
 
 /** A 2026-09-a töredékfájl alakja (consent-texts/<v>/<lang>.json). */
 export interface VendorTextTemplate {
   version: string;
-  lang: 'hu' | 'en';
+  lang: ConsentLang;
   banner: {
     title: string;
     lead: string;

@@ -1,0 +1,49 @@
+{
+  "_comment": "Same fragments as en.json, translated (added in 6.23.0). See en.json for the assembly rules. NEVER EDIT IN PLACE once a site has shown it: a copy change is a new version directory and a re-consent trigger.",
+  "version": "2026-09-a",
+  "lang": "fr",
+  "banner": {
+    "title": "Aidez-nous à améliorer ce site",
+    "lead": "Nous utilisons toujours les cookies nécessaires au fonctionnement du site.",
+    "analytics": "Avec votre accord, nous utilisons aussi {list} pour savoir quelles pages sont utiles aux visiteurs et où ils sont bloqués.",
+    "marketing": "Nous mesurons également nos publicités : {list}.",
+    "none": "Nous n’utilisons aucun autre cookie.",
+    "transfer": "Une partie de ces données est traitée aux États-Unis par {orgs}.",
+    "accept": "Accepter",
+    "reject": "Refuser",
+    "settings": "Paramètres"
+  },
+  "panel": {
+    "title": "Paramètres des cookies",
+    "intro": "Vous pouvez choisir catégorie par catégorie et changer d’avis à tout moment avec le lien « Paramètres des cookies » en bas de chaque page.",
+    "save": "Enregistrer mes choix",
+    "accept_all": "Tout accepter",
+    "reject_all": "Tout refuser",
+    "categories": {
+      "necessary": {
+        "label": "Strictement nécessaires",
+        "always_on": "Toujours actifs",
+        "body": "Indispensables au fonctionnement du site (sécurité, formulaires, mémorisation de votre choix de cookies). Nous ne demandons pas d’autorisation pour ceux-ci, car le site ne peut pas fonctionner sans eux."
+      },
+      "analytics": {
+        "label": "Statistiques",
+        "body": "Comment les visiteurs utilisent le site : quelles pages sont utiles et où ils sont bloqués. Outils : {list}.",
+        "none": "Nous n’utilisons pas de cookies statistiques."
+      },
+      "marketing": {
+        "label": "Marketing",
+        "body": "Mesurer si nos publicités génèrent des demandes. Outils : {list}.",
+        "none": "Nous n’utilisons pas de cookies marketing."
+      }
+    },
+    "policy_link": "Politique de confidentialité"
+  },
+  "footer_link": "Paramètres des cookies",
+  "_copy_rules": [
+    "FORBIDDEN: “if you reject, no data goes to any third party” — false under advanced Consent Mode.",
+    "FORBIDDEN: “you won't get irrelevant ads” — a promise, not a fact.",
+    "REQUIRED: third parties BY NAME — the fragments are filled from lib/consent-vendors.ts, never “our partners”.",
+    "REQUIRED: the US transfer sentence whenever a listed tool transfers to the US.",
+    "Benefit-framed and human, never a threat or a guilt trip."
+  ]
+}

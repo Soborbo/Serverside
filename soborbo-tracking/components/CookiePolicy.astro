@@ -33,11 +33,11 @@
  */
 import inventory from '../consent-texts/cookie-inventory.json';
 import { trackingConfig, type ConsentProvider } from '../lib/config';
-import { inventoryVendorsFor } from '../lib/consent-vendors';
+import { inventoryVendorsFor, type ConsentLang } from '../lib/consent-vendors';
 
 interface Props {
   /** A tábla nyelve. Alapértelmezés: magyar. */
-  lang?: 'hu' | 'en';
+  lang?: ConsentLang;
   /**
    * Melyik CMP fut a site-on. Alapértelmezés a `PUBLIC_TRACKING_CONSENT_PROVIDER`
    * env — ugyanaz a forrás, amiből a <Tracking /> dolgozik, tehát a tábla és a
@@ -73,6 +73,7 @@ const T = {
     transfer: 'Továbbítás harmadik országba',
     storage: 'Tárolás',
     none: 'nincs',
+    us: 'mi magunk',
     prefix: 'névelőtag',
     categories: {
       necessary: 'Feltétlenül szükséges',
@@ -92,6 +93,7 @@ const T = {
     transfer: 'Transfer to a third country',
     storage: 'Storage',
     none: 'none',
+    us: 'us',
     prefix: 'name prefix',
     categories: {
       necessary: 'Strictly necessary',
@@ -102,7 +104,50 @@ const T = {
     withdrawalNo: 'Withdrawing consent does NOT delete this:',
     storageNames: { cookie: 'cookie', localStorage: 'localStorage', sessionStorage: 'sessionStorage' },
   },
+  fr: {
+    caption: 'Cookies et données enregistrées dans votre navigateur',
+    name: 'Nom',
+    purpose: 'Finalité',
+    issuer: 'Émetteur',
+    lifetime: 'Durée',
+    transfer: 'Transfert vers un pays tiers',
+    storage: 'Stockage',
+    none: 'aucun',
+    us: 'nous',
+    prefix: 'préfixe du nom',
+    categories: {
+      necessary: 'Strictement nécessaires',
+      analytics: 'Statistiques',
+      marketing: 'Marketing',
+    },
+    withdrawalYes: 'Supprimé lorsque vous retirez votre consentement.',
+    withdrawalNo: 'Le retrait du consentement NE supprime PAS cet élément :',
+    storageNames: { cookie: 'cookie', localStorage: 'localStorage', sessionStorage: 'sessionStorage' },
+  },
+  nl: {
+    caption: 'Cookies en gegevens die in je browser worden bewaard',
+    name: 'Naam',
+    purpose: 'Doel',
+    issuer: 'Geplaatst door',
+    lifetime: 'Bewaartermijn',
+    transfer: 'Doorgifte naar een derde land',
+    storage: 'Opslag',
+    none: 'geen',
+    us: 'wijzelf',
+    prefix: 'begin van de naam',
+    categories: {
+      necessary: 'Strikt noodzakelijk',
+      analytics: 'Statistieken',
+      marketing: 'Marketing',
+    },
+    withdrawalYes: 'Wordt verwijderd als je je toestemming intrekt.',
+    withdrawalNo: 'Wordt NIET verwijderd als je je toestemming intrekt:',
+    storageNames: { cookie: 'cookie', localStorage: 'localStorage', sessionStorage: 'sessionStorage' },
+  },
 }[lang];
+
+/** Nyelvfüggetlen sztring, vagy nyelvenkénti objektum — a kiállítóé és a továbbításé is lehet bármelyik. */
+const loc = (v: string | Record<ConsentLang, string>): string => (typeof v === 'string' ? v : v[lang]);
 
 type Entry = (typeof inventory.entries)[number];
 const ORDER = ['necessary', 'analytics', 'marketing'] as const;
@@ -156,14 +201,14 @@ const groups = ORDER.map((category) => ({
                     {' '}
                     {e.purged_on_withdrawal
                       ? T.withdrawalYes
-                      : `${T.withdrawalNo} ${e.why_not_purged ?? ''}`}
+                      : `${T.withdrawalNo} ${e.why_not_purged ? loc(e.why_not_purged) : ''}`}
                   </span>
                 </td>
-                <td>{e.issuer === 'first_party' ? (lang === 'hu' ? 'mi magunk' : 'us') : e.issuer}</td>
-                {/* Az elettartam KET nyelvu: korabban a `lifetime` egyetlen sztring
+                <td>{e.issuer === 'first_party' ? T.us : loc(e.issuer)}</td>
+                {/* Az elettartam nyelvenkenti: korabban a `lifetime` egyetlen sztring
                     volt, ezert az ANGOL tabla a magyar szoveget jelenitette meg. */}
                 <td>{e.lifetime[lang]}</td>
-                <td>{e.transfer ?? T.none}</td>
+                <td>{e.transfer ? loc(e.transfer) : T.none}</td>
               </tr>
             ))}
           </tbody>

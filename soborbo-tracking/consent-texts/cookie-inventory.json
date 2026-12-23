@@ -1,14 +1,14 @@
 {
   "_comment": "A KOZZETEENDO suti-/tarolo-tabla kanonikus forrasa (GDPR Art 13(1)(e), PECR reg. 6, NAIH). MIERT ITT: a jogi kotelezettseg az, hogy amit KIIRUNK, azt le is irjuk, es amit a visszavonaskor IGERUNK torolni, azt torolju is. Ezt a ket allitast a `tests/cookie-inventory-parity.test.ts` KETIRANYBAN meri a `lib/persistence.ts` VALODI purge-kodjahoz kepest — a tabla igy nem tud elcsuszni a kodtol. Kezzel irt suti-tabla mindig elcsuszik; ez a fajl a kod parja.",
-  "version": "2026-10-b",
+  "version": "2026-12-a",
   "_fields": {
     "name": "A suti/kulcs neve. `match: prefix` eseten nev-elotag (a per-property utotag miatt).",
     "storage": "cookie | localStorage | sessionStorage",
     "category": "necessary | analytics | marketing",
-    "issuer": "first_party | a harmadik fel neve",
-    "lifetime": "Ember által olvasható élettartam, KÉT NYELVEN (`{hu, en}`). Az angol tábla korábban a magyar sztringet jelenítette meg. AMI A KÓDBÓL JÖN, AZT A `tests/cookie-inventory-parity.test.ts` MÉRI: a saját `sb_*` kulcsokra az élettartamnak egyeznie kell a `lib/persistence.ts` tényleges lejárati logikájával.",
-    "transfer": "Harmadik orszagba tortenő tovabbitas (null = nincs).",
-    "purged_on_withdrawal": "true = a visszavonas torli. false ESETEN a `why_not_purged` KOTELEZO es nem lehet ures — egy nem torolt suti lehet vedheto, de NEM lehet kimondatlan.",
+    "issuer": "first_party | a harmadik fel neve (sztring, vagy nyelvenkénti objektum, ha a szöveg nyelvfüggő)",
+    "lifetime": "Ember által olvasható élettartam, NÉGY NYELVEN (`{hu, en, fr, nl}`). Az angol tábla korábban a magyar sztringet jelenítette meg. AMI A KÓDBÓL JÖN, AZT A `tests/cookie-inventory-parity.test.ts` MÉRI: a saját `sb_*` kulcsokra az élettartamnak egyeznie kell a `lib/persistence.ts` tényleges lejárati logikájával.",
+    "transfer": "Harmadik orszagba tortenő tovabbitas (null = nincs). Sztring, vagy nyelvenkénti objektum, ha a szöveg nyelvfüggő.",
+    "purged_on_withdrawal": "true = a visszavonas torli. false ESETEN a `why_not_purged` KOTELEZO es nem lehet ures — egy nem torolt suti lehet vedheto, de NEM lehet kimondatlan. A `why_not_purged` a LÁTOGATÓNAK szól, és mind a négy nyelven kötelező: 6.22-ig egyetlen magyar belső jegyzet volt, ami az angol táblában is megjelent.",
     "provider": "Melyik CMP alatt letezik a bejegyzes: `any` (provider-fuggetlen) | `sbo` | `cookieyes`. A `<CookiePolicy provider=\"...\" />` ez alapjan szur. MIERT KELL: a hozzajarulas-kezelo SAJAT sutije provider-specifikus, es 2026-09-13-i eles meres szerint a flottan MINDEN site CookieYes-en fut — az `sbo_consent`-et felsorolo tabla tehat ma nem letezo sutit hirdetne, a valodi `cookieyes-consent`-et pedig elhallgatna.",
     "vendor": "OPCIONALIS. Egy site-onkent bekapcsolt harmadik feles eszkoz (`clarity` | `hotjar`). Hianyzik = minden site-on letezik. A `<CookiePolicy vendors={[...]} />` csak a site altal felsorolt vendorok sorait mutatja. MIERT KELL: a purge-kod MINDEN site-on torli ezeket a sutiket (ahol nincsenek, ott no-op), de a kozzetett tabla csak ott sorolhatja fel oket, ahol tenyleg futnak — kulonben nem letezo sutit hirdetne (Art 13(1)(e))."
   },
@@ -21,15 +21,24 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "180 nap",
-        "en": "180 days"
+        "en": "180 days",
+        "fr": "180 jours",
+        "nl": "180 dagen"
       },
       "transfer": null,
       "purged_on_withdrawal": false,
-      "why_not_purged": "Ez MAGA a hozzajarulasi dontes bizonyiteka (GDPR Art 7(1)). A torlese epp a visszavonas tenyet vinne el, es a bannert azonnal ujra feldobna — vagyis a latogato dontese nem ervenyesulne.",
+      "why_not_purged": {
+        "hu": "ez maga a hozzájárulási döntés bizonyítéka (GDPR 7. cikk (1) bekezdés). Ha törölnénk, a visszavonás ténye veszne el, a sáv pedig azonnal újra megjelenne, vagyis a döntése nem érvényesülne.",
+        "en": "it is the record of your choice itself (GDPR Art. 7(1)). Deleting it would erase the fact that you withdrew consent and bring the banner straight back, so your choice would not take effect.",
+        "fr": "c’est la preuve même de votre choix (art. 7, § 1 du RGPD). Le supprimer effacerait la trace du retrait et ferait aussitôt réapparaître le bandeau, si bien que votre choix ne serait pas respecté.",
+        "nl": "dit is het bewijs van je keuze zelf (art. 7 lid 1 AVG). Als we het verwijderen, gaat de intrekking verloren en verschijnt de melding meteen opnieuw, zodat je keuze geen effect heeft."
+      },
       "provider": "sbo",
       "purpose": {
         "hu": "A sütikre vonatkozó döntésének tárolása (kategóriánként), hogy ne kérdezzük újra minden oldalbetöltéskor, és hogy a döntés bizonyítható legyen.",
-        "en": "Stores your cookie choice per category so we do not ask again on every page load, and so the choice is provable."
+        "en": "Stores your cookie choice per category so we do not ask again on every page load, and so the choice is provable.",
+        "fr": "Enregistre votre choix de cookies par catégorie, afin de ne pas vous le redemander à chaque page et de pouvoir prouver ce choix.",
+        "nl": "Bewaart je cookiekeuze per categorie, zodat we die niet bij elke pagina opnieuw vragen en de keuze aantoonbaar is."
       }
     },
     {
@@ -40,15 +49,24 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "180 nap",
-        "en": "180 days"
+        "en": "180 days",
+        "fr": "180 jours",
+        "nl": "180 dagen"
       },
       "transfer": null,
       "purged_on_withdrawal": false,
-      "why_not_purged": "A hozzajarulasi dontes hitelesseget vedi: e nelkul a visszavonas utan barki, aki a dontes azonositojat ismeri, a latogato neveben ujra engedelyt adhatna. A sutit a szerver allitja be (HttpOnly), csak a hozzajarulasi vegpontra kuldi vissza a bongeszo, es semmilyen meresre nem hasznaljuk.",
+      "why_not_purged": {
+        "hu": "a hozzájárulási döntés hitelességét védi: nélküle a visszavonás után bárki, aki a döntés azonosítóját ismeri, az Ön nevében újra engedélyt adhatna. A sütit a szerver állítja be (HttpOnly), a böngésző csak a hozzájárulási végpontra küldi vissza, és semmilyen mérésre nem használjuk.",
+        "en": "it protects your choice: without it, anyone who knew the ID of your choice could give consent again in your name after you withdrew it. The server sets this cookie (HttpOnly), the browser sends it back only to the consent endpoint, and we do not use it for any measurement.",
+        "fr": "il protège votre choix. Sans lui, toute personne connaissant l’identifiant de votre choix pourrait donner à nouveau un consentement en votre nom après son retrait. Ce cookie est déposé par le serveur (HttpOnly), le navigateur ne le renvoie qu’au service de consentement et nous ne l’utilisons pour aucune mesure.",
+        "nl": "het beschermt je keuze. Zonder deze cookie zou iedereen die de ID van je keuze kent, na intrekking opnieuw namens jou toestemming kunnen geven. De server plaatst de cookie (HttpOnly), de browser stuurt die alleen terug naar het toestemmingsadres en we gebruiken die nergens voor metingen."
+      },
       "provider": "sbo",
       "purpose": {
         "hu": "Véletlen biztonsági kulcs, amely igazolja, hogy a sütidöntés módosítását ugyanaz a böngésző küldi, amely az eredeti döntést hozta.",
-        "en": "A random security key proving that a change to your cookie choice comes from the same browser that made the original choice."
+        "en": "A random security key proving that a change to your cookie choice comes from the same browser that made the original choice.",
+        "fr": "Clé de sécurité aléatoire prouvant qu’une modification de votre choix de cookies provient du même navigateur que le choix initial.",
+        "nl": "Willekeurige beveiligingssleutel die aantoont dat een wijziging van je cookiekeuze uit dezelfde browser komt als de oorspronkelijke keuze."
       }
     },
     {
@@ -59,15 +77,24 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "a döntés szerverre érkezéséig",
-        "en": "until the choice reaches our server"
+        "en": "until the choice reaches our server",
+        "fr": "jusqu’à ce que votre choix parvienne à notre serveur",
+        "nl": "tot je keuze onze server heeft bereikt"
       },
       "transfer": null,
       "purged_on_withdrawal": false,
-      "why_not_purged": "Maga a meg el nem kuldott dontes (a visszavonas is): ha torolnenk, a visszavonas nem jutna el a szerverhez.",
+      "why_not_purged": {
+        "hu": "ez maga a még el nem küldött döntés (a visszavonás is): ha törölnénk, a visszavonás nem jutna el a szerverhez.",
+        "en": "it is the choice that has not been sent yet, including a withdrawal: if we deleted it, your withdrawal would never reach the server.",
+        "fr": "il s’agit du choix qui n’a pas encore été envoyé, y compris un retrait. Si nous le supprimions, votre retrait ne parviendrait jamais au serveur.",
+        "nl": "dit is de keuze die nog niet is verzonden, ook een intrekking. Als we die verwijderen, bereikt je intrekking de server nooit."
+      },
       "provider": "sbo",
       "purpose": {
         "hu": "Átmenetileg őrzi a sütidöntését, ha azt hálózati hiba miatt még nem sikerült elküldeni, hogy a következő oldalbetöltéskor újra elküldhessük.",
-        "en": "Temporarily keeps your cookie choice if a network error prevented sending it, so it can be re-sent on the next page load."
+        "en": "Temporarily keeps your cookie choice if a network error prevented sending it, so it can be re-sent on the next page load.",
+        "fr": "Conserve temporairement votre choix de cookies si une erreur réseau a empêché son envoi, afin de le renvoyer au prochain chargement de page.",
+        "nl": "Bewaart je cookiekeuze tijdelijk als die door een netwerkfout niet kon worden verzonden, zodat dat bij de volgende pagina opnieuw kan."
       }
     },
     {
@@ -78,15 +105,24 @@
       "issuer": "CookieYes Limited",
       "lifetime": {
         "hu": "12 hónap",
-        "en": "12 months"
+        "en": "12 months",
+        "fr": "12 mois",
+        "nl": "12 maanden"
       },
       "transfer": null,
       "purged_on_withdrawal": false,
-      "why_not_purged": "Ez maga a hozzájárulás-kezelő döntés-sütije: ha a visszavonáskor törölnénk, a következő oldalbetöltéskor újra megkérdeznénk, és a visszavonás ténye sem lenne bizonyítható. A süti a visszavont állapotot tárolja.",
+      "why_not_purged": {
+        "hu": "ez maga a hozzájárulás-kezelő döntés-sütije: ha a visszavonáskor törölnénk, a következő oldalbetöltéskor újra megkérdeznénk, és a visszavonás ténye sem lenne bizonyítható. A süti a visszavont állapotot tárolja.",
+        "en": "it is the consent manager’s own record of your choice: if we deleted it on withdrawal, we would ask again on the next page and could not prove that you withdrew. The cookie stores the withdrawn state.",
+        "fr": "c’est le cookie dans lequel le gestionnaire de consentement enregistre votre choix. Si nous le supprimions lors du retrait, la question vous serait reposée à la page suivante et le retrait ne pourrait pas être prouvé. Le cookie enregistre l’état retiré.",
+        "nl": "dit is de cookie waarin de toestemmingsbeheerder je keuze bewaart. Als we die bij intrekking verwijderen, vragen we het op de volgende pagina opnieuw en is de intrekking niet aantoonbaar. De cookie bewaart de ingetrokken status."
+      },
       "provider": "cookieyes",
       "purpose": {
         "hu": "A CookieYes hozzájárulás-kezelő tárolja benne a sütikre vonatkozó döntését kategóriánként, hogy ne kérdezzük újra minden oldalbetöltéskor, és hogy a döntés bizonyítható legyen.",
-        "en": "The CookieYes consent manager stores your cookie choice per category, so we do not ask again on every page load and so the choice is provable."
+        "en": "The CookieYes consent manager stores your cookie choice per category, so we do not ask again on every page load and so the choice is provable.",
+        "fr": "Le gestionnaire de consentement CookieYes y enregistre votre choix de cookies par catégorie, afin de ne pas vous le redemander à chaque page et de pouvoir prouver ce choix.",
+        "nl": "De toestemmingsbeheerder CookieYes bewaart hierin je cookiekeuze per categorie, zodat we die niet bij elke pagina opnieuw vragen en de keuze aantoonbaar is."
       }
     },
     {
@@ -97,14 +133,18 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "a böngészőlap bezárásáig",
-        "en": "until you close the browser tab"
+        "en": "until you close the browser tab",
+        "fr": "jusqu’à la fermeture de l’onglet",
+        "nl": "tot je het browsertabblad sluit"
       },
       "transfer": null,
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Munkamenet-azonosító, hogy az egy látogatáshoz tartozó események összetartozzanak a mérésben.",
-        "en": "Session identifier so that events from one visit belong together in measurement."
+        "en": "Session identifier so that events from one visit belong together in measurement.",
+        "fr": "Identifiant de session qui relie entre eux les événements d’une même visite dans la mesure d’audience.",
+        "nl": "Sessie-ID waarmee gebeurtenissen van één bezoek in de meting bij elkaar horen."
       }
     },
     {
@@ -115,14 +155,18 @@
       "issuer": "Google Ireland Ltd. / Google LLC",
       "lifetime": {
         "hu": "2 év",
-        "en": "2 years"
+        "en": "2 years",
+        "fr": "2 ans",
+        "nl": "2 jaar"
       },
       "transfer": "USA (Google LLC), EU-U.S. Data Privacy Framework / SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Google Analytics 4 látogató-azonosító: megkülönbözteti az egyes látogatókat a forgalmi statisztikában.",
-        "en": "Google Analytics 4 visitor identifier: distinguishes visitors in traffic statistics."
+        "en": "Google Analytics 4 visitor identifier: distinguishes visitors in traffic statistics.",
+        "fr": "Identifiant de visiteur Google Analytics 4 : distingue les visiteurs dans les statistiques de fréquentation.",
+        "nl": "Bezoekers-ID van Google Analytics 4: onderscheidt bezoekers in de bezoekstatistieken."
       }
     },
     {
@@ -133,14 +177,18 @@
       "issuer": "Google Ireland Ltd. / Google LLC",
       "lifetime": {
         "hu": "2 év",
-        "en": "2 years"
+        "en": "2 years",
+        "fr": "2 ans",
+        "nl": "2 jaar"
       },
       "transfer": "USA (Google LLC), EU-U.S. Data Privacy Framework / SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Google Analytics 4 munkamenet-állapot az adott mérési adatfolyamhoz (`_ga_<STREAM>`).",
-        "en": "Google Analytics 4 session state for the given measurement stream (`_ga_<STREAM>`)."
+        "en": "Google Analytics 4 session state for the given measurement stream (`_ga_<STREAM>`).",
+        "fr": "État de session Google Analytics 4 pour le flux de mesure concerné (`_ga_<STREAM>`).",
+        "nl": "Sessiestatus van Google Analytics 4 voor de betreffende gegevensstroom (`_ga_<STREAM>`)."
       }
     },
     {
@@ -151,7 +199,9 @@
       "issuer": "Microsoft Corporation (Clarity)",
       "lifetime": {
         "hu": "1 év",
-        "en": "1 year"
+        "en": "1 year",
+        "fr": "1 an",
+        "nl": "1 jaar"
       },
       "transfer": "USA (Microsoft Corporation), EU-U.S. Data Privacy Framework",
       "purged_on_withdrawal": true,
@@ -159,7 +209,9 @@
       "vendor": "clarity",
       "purpose": {
         "hu": "Microsoft Clarity látogató-azonosító: összeköti ugyanannak a látogatónak a munkameneteit a használati elemzéshez.",
-        "en": "Microsoft Clarity visitor identifier: links the same visitor's sessions for usage analysis."
+        "en": "Microsoft Clarity visitor identifier: links the same visitor's sessions for usage analysis.",
+        "fr": "Identifiant de visiteur Microsoft Clarity : relie les sessions d’un même visiteur pour l’analyse de l’utilisation.",
+        "nl": "Bezoekers-ID van Microsoft Clarity: koppelt de sessies van dezelfde bezoeker voor gebruiksanalyse."
       }
     },
     {
@@ -170,7 +222,9 @@
       "issuer": "Microsoft Corporation (Clarity)",
       "lifetime": {
         "hu": "1 nap",
-        "en": "1 day"
+        "en": "1 day",
+        "fr": "1 jour",
+        "nl": "1 dag"
       },
       "transfer": "USA (Microsoft Corporation), EU-U.S. Data Privacy Framework",
       "purged_on_withdrawal": true,
@@ -178,7 +232,9 @@
       "vendor": "clarity",
       "purpose": {
         "hu": "Microsoft Clarity munkamenet-süti: egy látogatás oldalmegtekintéseit egy felvételbe fűzi.",
-        "en": "Microsoft Clarity session cookie: joins the page views of one visit into a single recording."
+        "en": "Microsoft Clarity session cookie: joins the page views of one visit into a single recording.",
+        "fr": "Cookie de session Microsoft Clarity : réunit les pages vues d’une même visite en un seul enregistrement.",
+        "nl": "Sessiecookie van Microsoft Clarity: voegt de paginaweergaven van één bezoek samen tot één opname."
       }
     },
     {
@@ -186,10 +242,17 @@
       "match": "prefix",
       "storage": "cookie",
       "category": "analytics",
-      "issuer": "Hotjar Ltd. (Málta)",
+      "issuer": {
+        "hu": "Hotjar Ltd. (Málta)",
+        "en": "Hotjar Ltd. (Malta)",
+        "fr": "Hotjar Ltd. (Malte)",
+        "nl": "Hotjar Ltd. (Malta)"
+      },
       "lifetime": {
         "hu": "30 perc – 1 év",
-        "en": "30 minutes – 1 year"
+        "en": "30 minutes – 1 year",
+        "fr": "30 minutes – 1 an",
+        "nl": "30 minuten – 1 jaar"
       },
       "transfer": null,
       "purged_on_withdrawal": true,
@@ -197,7 +260,9 @@
       "vendor": "hotjar",
       "purpose": {
         "hu": "Hotjar sütik (`_hjSessionUser_…` 1 év, `_hjSession_…` 30 perc): a látogató és a munkamenet felismerése a használati elemzéshez.",
-        "en": "Hotjar cookies (`_hjSessionUser_…` 1 year, `_hjSession_…` 30 minutes): recognise the visitor and the session for usage analysis."
+        "en": "Hotjar cookies (`_hjSessionUser_…` 1 year, `_hjSession_…` 30 minutes): recognise the visitor and the session for usage analysis.",
+        "fr": "Cookies Hotjar (`_hjSessionUser_…` 1 an, `_hjSession_…` 30 minutes) : reconnaissent le visiteur et la session pour l’analyse de l’utilisation.",
+        "nl": "Hotjar-cookies (`_hjSessionUser_…` 1 jaar, `_hjSession_…` 30 minuten): herkennen de bezoeker en de sessie voor gebruiksanalyse."
       }
     },
     {
@@ -208,14 +273,18 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "90 nap",
-        "en": "90 days"
+        "en": "90 days",
+        "fr": "90 jours",
+        "nl": "90 dagen"
       },
       "transfer": null,
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "A hirdetési attribúcióhoz szükséges adatok tárolása (pl. kattintás-azonosító), hogy a később leadott űrlap a helyes hirdetéshez kötődjön.",
-        "en": "Temporary storage of advertising attribution data (e.g. click identifier) so a later form submission is tied to the correct ad."
+        "en": "Temporary storage of advertising attribution data (e.g. click identifier) so a later form submission is tied to the correct ad.",
+        "fr": "Conserve temporairement les données d’attribution publicitaire (par exemple l’identifiant de clic), afin de rattacher un formulaire envoyé plus tard à la bonne publicité.",
+        "nl": "Bewaart tijdelijk gegevens over de herkomst via advertenties (bijvoorbeeld de klik-ID), zodat een later verzonden formulier aan de juiste advertentie wordt gekoppeld."
       }
     },
     {
@@ -226,14 +295,18 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "a hozzájárulás visszavonásáig (nincs időalapú lejárat)",
-        "en": "until you withdraw consent (no time-based expiry)"
+        "en": "until you withdraw consent (no time-based expiry)",
+        "fr": "jusqu’au retrait de votre consentement (pas d’expiration dans le temps)",
+        "nl": "tot je je toestemming intrekt (geen vervaltermijn)"
       },
       "transfer": null,
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Az első látogatás forrása (kampány, kulcsszó), hogy a konverzió ne csak az utolsó kattintáshoz számítson.",
-        "en": "The source of the first visit (campaign, keyword) so a conversion is not credited to the last click only."
+        "en": "The source of the first visit (campaign, keyword) so a conversion is not credited to the last click only.",
+        "fr": "Source de la première visite (campagne, mot-clé), afin qu’une conversion ne soit pas attribuée uniquement au dernier clic.",
+        "nl": "Bron van het eerste bezoek (campagne, zoekwoord), zodat een conversie niet alleen aan de laatste klik wordt toegeschreven."
       }
     },
     {
@@ -244,14 +317,18 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "a hozzájárulás visszavonásáig (nincs időalapú lejárat)",
-        "en": "until you withdraw consent (no time-based expiry)"
+        "en": "until you withdraw consent (no time-based expiry)",
+        "fr": "jusqu’au retrait de votre consentement (pas d’expiration dans le temps)",
+        "nl": "tot je je toestemming intrekt (geen vervaltermijn)"
       },
       "transfer": null,
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Az attribúciós rekord (első és utolsó érintés egyben), a hirdetési mérés pontosságához.",
-        "en": "The attribution record (first and last touch together) for advertising measurement accuracy."
+        "en": "The attribution record (first and last touch together) for advertising measurement accuracy.",
+        "fr": "Enregistrement d’attribution (premier et dernier contact réunis), pour la précision de la mesure publicitaire.",
+        "nl": "Attributiegegevens (eerste en laatste contact samen) voor een nauwkeurige advertentiemeting."
       }
     },
     {
@@ -262,14 +339,23 @@
       "issuer": "first_party",
       "lifetime": {
         "hu": "a hozzájárulás visszavonásáig (nincs időalapú lejárat)",
-        "en": "until you withdraw consent (no time-based expiry)"
+        "en": "until you withdraw consent (no time-based expiry)",
+        "fr": "jusqu’au retrait de votre consentement (pas d’expiration dans le temps)",
+        "nl": "tot je je toestemming intrekt (geen vervaltermijn)"
       },
-      "transfer": "USA (Meta Platforms Inc.; csak SHA-256 hash-elve / SHA-256 hashed only), SCC",
+      "transfer": {
+        "hu": "USA (Meta Platforms Inc.; csak SHA-256 hash-elve), SCC",
+        "en": "USA (Meta Platforms Inc.; SHA-256 hashed only), SCC",
+        "fr": "USA (Meta Platforms Inc.; uniquement haché en SHA-256), SCC",
+        "nl": "USA (Meta Platforms Inc.; alleen SHA-256-gehasht), SCC"
+      },
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Véletlenszerű azonosító, amellyel a hirdetési platformok (Meta) a konverziókat a hirdetéseinkhez tudják kötni. Csak a marketing-hozzájárulás után jön létre, a hirdetési platformhoz kizárólag hash-elt formában jut el, és a hozzájárulás visszavonásakor töröljük.",
-        "en": "Random identifier that lets advertising platforms (Meta) match conversions to our ads. Created only after marketing consent, sent to the ad platform in hashed form only, and deleted when you withdraw consent."
+        "en": "Random identifier that lets advertising platforms (Meta) match conversions to our ads. Created only after marketing consent, sent to the ad platform in hashed form only, and deleted when you withdraw consent.",
+        "fr": "Identifiant aléatoire qui permet aux plateformes publicitaires (Meta) de relier les conversions à nos publicités. Créé uniquement après votre consentement marketing, transmis à la plateforme publicitaire uniquement sous forme hachée et supprimé lorsque vous retirez votre consentement.",
+        "nl": "Willekeurige ID waarmee advertentieplatforms (Meta) conversies aan onze advertenties kunnen koppelen. Wordt pas na je marketingtoestemming aangemaakt, gaat alleen gehasht naar het advertentieplatform en wordt verwijderd als je je toestemming intrekt."
       }
     },
     {
@@ -280,14 +366,18 @@
       "issuer": "Meta Platforms Ireland Ltd.",
       "lifetime": {
         "hu": "90 nap",
-        "en": "90 days"
+        "en": "90 days",
+        "fr": "90 jours",
+        "nl": "90 dagen"
       },
       "transfer": "USA (Meta Platforms Inc.), SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Meta (Facebook/Instagram) böngésző-azonosító a hirdetések méréséhez és a duplikált konverziók kiszűréséhez.",
-        "en": "Meta (Facebook/Instagram) browser identifier for ad measurement and de-duplication of conversions."
+        "en": "Meta (Facebook/Instagram) browser identifier for ad measurement and de-duplication of conversions.",
+        "fr": "Identifiant de navigateur Meta (Facebook/Instagram) pour la mesure des publicités et la suppression des conversions en double.",
+        "nl": "Browser-ID van Meta (Facebook/Instagram) voor advertentiemeting en het verwijderen van dubbele conversies."
       }
     },
     {
@@ -298,14 +388,18 @@
       "issuer": "Meta Platforms Ireland Ltd.",
       "lifetime": {
         "hu": "90 nap",
-        "en": "90 days"
+        "en": "90 days",
+        "fr": "90 jours",
+        "nl": "90 dagen"
       },
       "transfer": "USA (Meta Platforms Inc.), SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "A Meta-hirdetésre történt kattintás azonosítója, hogy a későbbi konverzió ahhoz a hirdetéshez kötődjön.",
-        "en": "Identifier of the click on a Meta ad, so a later conversion is tied to that ad."
+        "en": "Identifier of the click on a Meta ad, so a later conversion is tied to that ad.",
+        "fr": "Identifiant du clic sur une publicité Meta, afin de rattacher une conversion ultérieure à cette publicité.",
+        "nl": "ID van de klik op een Meta-advertentie, zodat een latere conversie aan die advertentie wordt gekoppeld."
       }
     },
     {
@@ -316,14 +410,18 @@
       "issuer": "Google Ireland Ltd. / Google LLC",
       "lifetime": {
         "hu": "90 nap",
-        "en": "90 days"
+        "en": "90 days",
+        "fr": "90 jours",
+        "nl": "90 dagen"
       },
       "transfer": "USA (Google LLC), EU-U.S. Data Privacy Framework / SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
       "purpose": {
         "hu": "Google Ads konverzió-összekapcsoló (`_gcl_au`, `_gcl_aw`, `_gcl_dc`, `_gcl_gb`): a hirdetésre történt kattintást köti össze a későbbi konverzióval.",
-        "en": "Google Ads conversion linker (`_gcl_au`, `_gcl_aw`, `_gcl_dc`, `_gcl_gb`): links the ad click to a later conversion."
+        "en": "Google Ads conversion linker (`_gcl_au`, `_gcl_aw`, `_gcl_dc`, `_gcl_gb`): links the ad click to a later conversion.",
+        "fr": "Lien de conversion Google Ads (`_gcl_au`, `_gcl_aw`, `_gcl_dc`, `_gcl_gb`) : relie le clic sur une publicité à une conversion ultérieure.",
+        "nl": "Conversiekoppeling van Google Ads (`_gcl_au`, `_gcl_aw`, `_gcl_dc`, `_gcl_gb`): koppelt de klik op een advertentie aan een latere conversie."
       }
     }
   ]

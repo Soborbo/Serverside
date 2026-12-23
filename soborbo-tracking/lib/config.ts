@@ -4,7 +4,7 @@
  *
  *   PUBLIC_TRACKING_COUNTRY   GB | HU            (default GB)
  *   PUBLIC_TRACKING_CURRENCY  GBP | HUF | EUR…   (default GBP)
- *   PUBLIC_TRACKING_LOCALE    en | hu            (default en)
+ *   PUBLIC_TRACKING_LOCALE    en | hu | fr | nl  (default en)
  *
  * `country` drives phone normalization for ambiguous numbers and PhoneLink
  * formatting; `currency` is the default conversion currency; `locale` is for
@@ -45,7 +45,7 @@ export type ConsentModeKind = 'basic' | 'advanced';
 export interface TrackingConfig {
   country: Market;
   currency: string;
-  locale: 'en' | 'hu';
+  locale: 'en' | 'hu' | 'fr' | 'nl';
   consentProvider: ConsentProvider;
   /** Consent Mode v2 mód az sbo CMP alatt — lásd ConsentModeKind. */
   consentMode: ConsentModeKind;
@@ -117,12 +117,12 @@ function readEnv(key: string): string | undefined {
  * böngészőbe másolódik, nincs bundler-injektálás). A gateway minimuma:
  * Serverside `src/lib/consent.ts` MIN_CLIENT_LIB_VERSION.
  */
-export const CLIENT_LIB_VERSION = '6.20.0';
+export const CLIENT_LIB_VERSION = '6.23.0';
 
 export const trackingConfig: TrackingConfig = {
   country: (readEnv('PUBLIC_TRACKING_COUNTRY') as Market) || 'GB',
   currency: readEnv('PUBLIC_TRACKING_CURRENCY') || 'GBP',
-  locale: (readEnv('PUBLIC_TRACKING_LOCALE') as 'en' | 'hu') || 'en',
+  locale: (readEnv('PUBLIC_TRACKING_LOCALE') as TrackingConfig['locale']) || 'en',
   consentProvider: readEnv('PUBLIC_TRACKING_CONSENT_PROVIDER') === 'sbo' ? 'sbo' : 'cookieyes',
   consentMode: readEnv('PUBLIC_TRACKING_CONSENT_MODE') === 'advanced' ? 'advanced' : 'basic',
   acceptEmphasis: readEnv('PUBLIC_TRACKING_CONSENT_ACCEPT_EMPHASIS') === '1',

@@ -20,13 +20,19 @@ import {
 import { renderConsentBannerHtml } from '../lib/consent-banner-ui';
 import hu from '../consent-texts/2026-09-a/hu.json';
 import en from '../consent-texts/2026-09-a/en.json';
+import fr from '../consent-texts/2026-09-a/fr.json';
+import nl from '../consent-texts/2026-09-a/nl.json';
 import huCanonical from '../../consent-texts/2026-09-a/hu.json';
 import enCanonical from '../../consent-texts/2026-09-a/en.json';
+import frCanonical from '../../consent-texts/2026-09-a/fr.json';
+import nlCanonical from '../../consent-texts/2026-09-a/nl.json';
 import inventory from '../consent-texts/cookie-inventory.json';
 
 const TEMPLATES: Array<[string, VendorTextTemplate]> = [
   ['hu', hu as VendorTextTemplate],
   ['en', en as VendorTextTemplate],
+  ['fr', fr as VendorTextTemplate],
+  ['nl', nl as VendorTextTemplate],
 ];
 
 /** Csak a látogatónak megjelenő szöveg (a _comment/_copy_rules meta nem UI). */
@@ -80,7 +86,7 @@ describe.each(TEMPLATES)('%s: összeállított szöveg', (_lang, tpl) => {
   it('USA-transzfer mondat a cégnévvel, ha van ilyen eszköz; nincs, ha nincs', () => {
     expect(composeBannerTexts(tpl, ['ga4']).banner.body).toMatch(/Google/);
     const noUs = composeBannerTexts(tpl, ['hotjar']).banner.body;
-    expect(noUs).not.toMatch(/United States|Egyesült Államok/);
+    expect(noUs).not.toMatch(/United States|Egyesült Államok|États-Unis|Verenigde Staten/);
   });
 
   it('nincs kitöltetlen helyőrző és nincs tiltott ígéret', () => {
@@ -118,6 +124,25 @@ describe('forrás-szinkron', () => {
   it('a package töredékei BITRE azonosak a repo kanonikus consent-texts-ével', () => {
     expect(hu).toEqual(huCanonical);
     expect(en).toEqual(enCanonical);
+    expect(fr).toEqual(frCanonical);
+    expect(nl).toEqual(nlCanonical);
+  });
+
+  it('minden nyelv UGYANAZOKAT a mezőket és helyőrzőket tölti ki, a saját nyelvén', () => {
+    const shape = (o: object, path = ''): string[] =>
+      Object.entries(o).flatMap(([k, v]) =>
+        k.startsWith('_') ? []
+          : typeof v === 'string' ? [`${path}${k}:${(v.match(/\{\w+\}/g) ?? []).join()}`]
+          : shape(v as object, `${path}${k}.`)
+      ).sort();
+    for (const [lang, tpl] of TEMPLATES) {
+      expect(tpl.lang).toBe(lang);
+      expect(shape(tpl), lang).toEqual(shape(en));
+      if (lang !== 'en') {
+        expect(tpl.banner.lead, lang).not.toBe(en.banner.lead);
+        expect(tpl.panel.intro, `${lang}: a panel a lábléc-link feliratára hivatkozik`).toContain(tpl.footer_link);
+      }
+    }
   });
 
   it('minden inventoryVendor-kulcshoz van süti-sor a táblában', () => {
