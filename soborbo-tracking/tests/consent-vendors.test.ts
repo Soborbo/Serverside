@@ -15,6 +15,8 @@ import {
   composedTextVersion,
   composeBannerTexts,
   inventoryVendorsFor,
+  visibleInventoryEntries,
+  type InventoryFilterFields,
   type VendorTextTemplate,
 } from '../lib/consent-vendors';
 import { renderConsentBannerHtml } from '../lib/consent-banner-ui';
@@ -138,5 +140,54 @@ describe('b2 márkázás', () => {
     expect(css).not.toMatch(/#sb-consent\s*\{[^}]*--sb-consent-/);
     expect(css).toMatch(/var\(--sb-consent-choice-bg, #[0-9a-f]{6}\)/i);
     expect(css).not.toMatch(/var\(--sb-consent-[a-z-]+\)/);
+  });
+});
+
+describe('visibleInventoryEntries — a süti-tábla csak a futó eszközöket sorolja fel', () => {
+  const entries = inventory.entries as Array<InventoryFilterFields & { name: string }>;
+  const names = (raw: string | undefined, vendors?: string[]) => {
+    const tools = parseVendors(raw);
+    return visibleInventoryEntries(entries, {
+      provider: 'sbo',
+      vendors: vendors ?? inventoryVendorsFor(tools),
+      tools,
+    }).map((e) => e.name);
+  };
+
+  it('ga4,clarity: nincs Meta- és Google Ads-süti, van GA4 és Clarity', () => {
+    const n = names('ga4,clarity');
+    for (const ad of ['_fbp', '_fbc', '_gcl_', '_hj']) expect(n).not.toContain(ad);
+    for (const on of ['_ga', '_ga_', '_clck', '_clsk']) expect(n).toContain(on);
+  });
+
+  it('a kit saját kulcsai eszköztől függetlenül látszanak', () => {
+    expect(names('clarity')).toEqual(
+      expect.arrayContaining(['sbo_consent', 'sb_session', 'sb_tracking', 'sb_first_touch', '__sb_attribution', 'sb_uid'])
+    );
+  });
+
+  it('lista nélkül (alapkészlet) minden GA4/Meta/Ads sor marad', () => {
+    expect(names(undefined)).toEqual(expect.arrayContaining(['_ga', '_ga_', '_fbp', '_fbc', '_gcl_']));
+  });
+
+  it('a kézzel átadott vendors prop nem rejti el a GA4/Meta sorokat', () => {
+    expect(names(undefined, ['clarity'])).toEqual(expect.arrayContaining(['_clck', '_ga', '_fbp', '_gcl_']));
+  });
+
+  it('a bővített konverzió is kiírja a _gcl_ sort, a Meta-t nem', () => {
+    const n = names('ga4,google_ec');
+    expect(n).toContain('_gcl_');
+    expect(n).not.toContain('_fbp');
+  });
+
+  it('minden `tools` azonosító létező eszköz', () => {
+    for (const e of entries) for (const t of e.tools ?? []) expect(Object.keys(VENDORS), e.name).toContain(t);
+  });
+
+  it('minden, nem saját kiállítású mérősüti eszközhöz van kötve', () => {
+    const loose = (inventory.entries as Array<InventoryFilterFields & { name: string; issuer: string; category: string }>)
+      .filter((e) => e.category !== 'necessary' && e.issuer !== 'first_party' && !e.vendor && !e.tools)
+      .map((e) => e.name);
+    expect(loose).toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 {
   "_comment": "A KOZZETEENDO suti-/tarolo-tabla kanonikus forrasa (GDPR Art 13(1)(e), PECR reg. 6, NAIH). MIERT ITT: a jogi kotelezettseg az, hogy amit KIIRUNK, azt le is irjuk, es amit a visszavonaskor IGERUNK torolni, azt torolju is. Ezt a ket allitast a `tests/cookie-inventory-parity.test.ts` KETIRANYBAN meri a `lib/persistence.ts` VALODI purge-kodjahoz kepest — a tabla igy nem tud elcsuszni a kodtol. Kezzel irt suti-tabla mindig elcsuszik; ez a fajl a kod parja.",
-  "version": "2026-10-b",
+  "version": "2026-12-b",
   "_fields": {
     "name": "A suti/kulcs neve. `match: prefix` eseten nev-elotag (a per-property utotag miatt).",
     "storage": "cookie | localStorage | sessionStorage",
@@ -10,7 +10,8 @@
     "transfer": "Harmadik orszagba tortenő tovabbitas (null = nincs).",
     "purged_on_withdrawal": "true = a visszavonas torli. false ESETEN a `why_not_purged` KOTELEZO es nem lehet ures — egy nem torolt suti lehet vedheto, de NEM lehet kimondatlan.",
     "provider": "Melyik CMP alatt letezik a bejegyzes: `any` (provider-fuggetlen) | `sbo` | `cookieyes`. A `<CookiePolicy provider=\"...\" />` ez alapjan szur. MIERT KELL: a hozzajarulas-kezelo SAJAT sutije provider-specifikus, es 2026-09-13-i eles meres szerint a flottan MINDEN site CookieYes-en fut — az `sbo_consent`-et felsorolo tabla tehat ma nem letezo sutit hirdetne, a valodi `cookieyes-consent`-et pedig elhallgatna.",
-    "vendor": "OPCIONALIS. Egy site-onkent bekapcsolt harmadik feles eszkoz (`clarity` | `hotjar`). Hianyzik = minden site-on letezik. A `<CookiePolicy vendors={[...]} />` csak a site altal felsorolt vendorok sorait mutatja. MIERT KELL: a purge-kod MINDEN site-on torli ezeket a sutiket (ahol nincsenek, ott no-op), de a kozzetett tabla csak ott sorolhatja fel oket, ahol tenyleg futnak — kulonben nem letezo sutit hirdetne (Art 13(1)(e))."
+    "vendor": "OPCIONALIS. Egy site-onkent bekapcsolt harmadik feles eszkoz (`clarity` | `hotjar`). Hianyzik = minden site-on letezik. A `<CookiePolicy vendors={[...]} />` csak a site altal felsorolt vendorok sorait mutatja. MIERT KELL: a purge-kod MINDEN site-on torli ezeket a sutiket (ahol nincsenek, ott no-op), de a kozzetett tabla csak ott sorolhatja fel oket, ahol tenyleg futnak — kulonben nem letezo sutit hirdetne (Art 13(1)(e)).",
+    "tools": "OPCIONALIS. A `PUBLIC_TRACKING_VENDORS` azonositoi (`ga4` | `google_ads` | `google_ec` | `meta`), amelyek BARMELYIKE kiirja ezt a sutit. A sor csak akkor latszik, ha a site listajaban legalabb egy szerepel. MIBEN MAS, MINT A `vendor`: ezt NEM a `vendors` prop szuri, hanem mindig a build-env lista, igy a `vendors={['clarity']}`-t kezzel atado site-ok nem veszitik el a GA4/Meta soraikat. Hianyzik = eszkoztol fuggetlen (a kit sajat kulcsai)."
   },
   "entries": [
     {
@@ -120,6 +121,7 @@
       "transfer": "USA (Google LLC), EU-U.S. Data Privacy Framework / SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
+      "tools": ["ga4"],
       "purpose": {
         "hu": "Google Analytics 4 látogató-azonosító: megkülönbözteti az egyes látogatókat a forgalmi statisztikában.",
         "en": "Google Analytics 4 visitor identifier: distinguishes visitors in traffic statistics."
@@ -138,6 +140,7 @@
       "transfer": "USA (Google LLC), EU-U.S. Data Privacy Framework / SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
+      "tools": ["ga4"],
       "purpose": {
         "hu": "Google Analytics 4 munkamenet-állapot az adott mérési adatfolyamhoz (`_ga_<STREAM>`).",
         "en": "Google Analytics 4 session state for the given measurement stream (`_ga_<STREAM>`)."
@@ -285,6 +288,7 @@
       "transfer": "USA (Meta Platforms Inc.), SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
+      "tools": ["meta"],
       "purpose": {
         "hu": "Meta (Facebook/Instagram) böngésző-azonosító a hirdetések méréséhez és a duplikált konverziók kiszűréséhez.",
         "en": "Meta (Facebook/Instagram) browser identifier for ad measurement and de-duplication of conversions."
@@ -303,6 +307,7 @@
       "transfer": "USA (Meta Platforms Inc.), SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
+      "tools": ["meta"],
       "purpose": {
         "hu": "A Meta-hirdetésre történt kattintás azonosítója, hogy a későbbi konverzió ahhoz a hirdetéshez kötődjön.",
         "en": "Identifier of the click on a Meta ad, so a later conversion is tied to that ad."
@@ -321,6 +326,7 @@
       "transfer": "USA (Google LLC), EU-U.S. Data Privacy Framework / SCC",
       "purged_on_withdrawal": true,
       "provider": "any",
+      "tools": ["google_ads", "google_ec"],
       "purpose": {
         "hu": "Google Ads konverzió-összekapcsoló (`_gcl_au`, `_gcl_aw`, `_gcl_dc`, `_gcl_gb`): a hirdetésre történt kattintást köti össze a későbbi konverzióval.",
         "en": "Google Ads conversion linker (`_gcl_au`, `_gcl_aw`, `_gcl_dc`, `_gcl_gb`): links the ad click to a later conversion."
