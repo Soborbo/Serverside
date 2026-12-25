@@ -1,11 +1,11 @@
 {
   "_comment": "GENERÁLT — ne szerkeszd kézzel. Forrás: scripts/gen-dist-manifest.mjs. A `version` a package.json-é; a hash-ek sorvég-normalizáltak (CRLF→LF).",
   "name": "soborbo-tracking",
-  "version": "6.20.0",
+  "version": "6.20.1",
   "file_count": 32,
   "files": {
     "lib/config.ts": {
-      "sha256": "e18937a191013d0b968e032eeb773639d209ef7571c232dbe16c1c5e0718f355",
+      "sha256": "105065f4f0deabddda4f3722b3437299a5dfdbe0abcd410af340f8632fb2cbc8",
       "bytes": 7886,
       "role": "browser"
     },
@@ -35,8 +35,8 @@
       "role": "browser"
     },
     "lib/consent-vendors.ts": {
-      "sha256": "cc75d96f120ed1ed1aa2d1814ce375541c116e49347d7550ef7fb8c08e8728fc",
-      "bytes": 8791,
+      "sha256": "7351c3cbfa9f8399483d06400e6402b4fceec9e0056538bfa7a377e33d4ccb40",
+      "bytes": 9925,
       "role": "browser"
     },
     "lib/consent.ts": {
@@ -115,8 +115,8 @@
       "role": "browser"
     },
     "components/CookiePolicy.astro": {
-      "sha256": "b3bb75004cc55b08fb970e7d39c686a50fd691ba94278fefb81bae1c118d9796",
-      "bytes": 8480,
+      "sha256": "e6f7447b7cd7f7dbae4d3e089ea6763ca49b44a14ed4017c7109bfefc51ac05d",
+      "bytes": 8665,
       "role": "browser"
     },
     "components/CookieYesEqualButtons.astro": {
@@ -150,7 +150,7 @@
       "role": "browser"
     },
     "server/backend/gateway-dispatch.ts": {
-      "sha256": "99da8adeee3b8f67db3dfd21383010021b68ec7912da31db2d478401b4c631ca",
+      "sha256": "6821600bdf4cea57c9711de0c1c72db10545b5ce406a40700e04241a24de5980",
       "bytes": 38515,
       "role": "backend"
     },

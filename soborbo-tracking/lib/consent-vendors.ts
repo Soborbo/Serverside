@@ -119,6 +119,34 @@ export function inventoryVendorsFor(vendors: readonly string[]): string[] {
   return vendors.map((v) => VENDORS[v]?.inventoryVendor).filter((v): v is string => Boolean(v));
 }
 
+/** A süti-tábla szűréséhez szükséges inventory-mezők. */
+export interface InventoryFilterFields {
+  provider: string;
+  vendor?: string | undefined;
+  tools?: readonly string[] | undefined;
+}
+
+/**
+ * Az inventory azon sorai, amelyek ezen a site-on ténylegesen létezhetnek.
+ *
+ *  - `provider`: a CMP saját sütije csak a saját CMP-je alatt létezik.
+ *  - `vendor`: opt-in eszköz (Clarity, Hotjar), a `vendors` propból.
+ *  - `tools`: GA4 / Google Ads / Meta süti, a PUBLIC_TRACKING_VENDORS listából.
+ *    6.20.1 előtt ezek a sorok szűretlenül kikerültek: egy `ga4,clarity` site
+ *    táblája `_fbp`, `_fbc` és `_gcl_` sütit hirdetett, ami ott nem létezik.
+ */
+export function visibleInventoryEntries<T extends InventoryFilterFields>(
+  entries: readonly T[],
+  site: { provider: string; vendors: readonly string[]; tools: readonly string[] }
+): T[] {
+  return entries.filter(
+    (e) =>
+      (e.provider === 'any' || e.provider === site.provider) &&
+      (e.vendor === undefined || site.vendors.includes(e.vendor)) &&
+      (e.tools === undefined || e.tools.some((t) => site.tools.includes(t)))
+  );
+}
+
 function joinList(items: string[], lang: 'hu' | 'en'): string {
   if (items.length <= 1) return items.join('');
   const last = items[items.length - 1];

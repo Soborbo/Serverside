@@ -10,6 +10,27 @@ amit nem tudunk bizonyítani.
 
 ---
 
+## 6.20.1 (2026-12-23)
+
+### Javítás — a süti-tábla olyan Meta- és Google Ads-sütiket is felsorolt, amelyek a site-on nem futnak
+
+A `<CookiePolicy />` csak a `vendor` mezős sorokat (Clarity, Hotjar) szűrte. A
+`_ga`, `_fbp`, `_fbc` és `_gcl_` sorok minden site-on kikerültek, így egy
+`PUBLIC_TRACKING_VENDORS=ga4,clarity` site hirdetési sütiket közölt. Ezek a sorok
+új `tools` mezőt kaptak, és a build-env listát követik. A szűrés a tesztelt
+`visibleInventoryEntries()`-be került (`lib/consent-vendors.ts`).
+
+- Lista nélküli site-on (alapkészlet: ga4, google_ads, meta) a tábla nem változik.
+- A kézzel átadott `vendors` prop jelentése nem változik.
+- A kit saját `sb_*` kulcsai mindig látszanak: marketing-hozzájárulás után
+  hirdetési eszköz nélkül is létrejönnek.
+
+Site-oldali teendő: re-vendor. Előtte ellenőrizd, hogy a `PUBLIC_TRACKING_VENDORS`
+minden, a GTM-ben futó eszközt felsorol, mert a hiányzó eszköz sütijei mostantól
+a táblából is kimaradnak.
+
+---
+
 ## 6.20.0 (2026-12-06)
 
 Minor, mert új, viselkedést változtató kapu kerül a GTM és a böngésző-beacon elé.

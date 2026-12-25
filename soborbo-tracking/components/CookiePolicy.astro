@@ -33,7 +33,7 @@
  */
 import inventory from '../consent-texts/cookie-inventory.json';
 import { trackingConfig, type ConsentProvider } from '../lib/config';
-import { inventoryVendorsFor } from '../lib/consent-vendors';
+import { inventoryVendorsFor, visibleInventoryEntries, type InventoryFilterFields } from '../lib/consent-vendors';
 
 interface Props {
   /** A tábla nyelve. Alapértelmezés: magyar. */
@@ -104,7 +104,7 @@ const T = {
   },
 }[lang];
 
-type Entry = (typeof inventory.entries)[number];
+type Entry = (typeof inventory.entries)[number] & InventoryFilterFields;
 const ORDER = ['necessary', 'analytics', 'marketing'] as const;
 // A CMP SAJAT sutije provider-specifikus: `sbo_consent` CSAK sbo alatt letezik,
 // `cookieyes-consent` CSAK CookieYes alatt. A rossz provider tablaja egyszerre
@@ -112,11 +112,13 @@ const ORDER = ['necessary', 'analytics', 'marketing'] as const;
 // hiba. Minden mas bejegyzes `provider: 'any'`.
 // Ugyanez a logika a site-onkent valasztott eszkozokre (`vendor`): a Clarity
 // sorai csak ott latszanak, ahol a site a `vendors` propban jelzi, hogy fut.
-const visible = inventory.entries.filter(
-  (e: Entry) =>
-    (e.provider === 'any' || e.provider === provider) &&
-    (!('vendor' in e) || vendors.includes((e as { vendor: string }).vendor))
-);
+// A GA4 / Google Ads / Meta sütik (`tools`) MINDIG a PUBLIC_TRACKING_VENDORS listát
+// követik, nem a `vendors` propot — ugyanazt, amiből a banner szövege épül.
+const visible = visibleInventoryEntries(inventory.entries as Entry[], {
+  provider,
+  vendors,
+  tools: trackingConfig.vendors,
+});
 const groups = ORDER.map((category) => ({
   category,
   entries: visible.filter((e: Entry) => e.category === category),

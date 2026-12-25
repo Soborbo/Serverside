@@ -389,6 +389,9 @@ describe('site-onként választott eszközök (vendor) a süti-táblában', () =
     );
     // Az alapérték UGYANABBÓL a listából jön, amiből a banner szövege épül.
     expect(src).toMatch(/vendors\s*=\s*inventoryVendorsFor\(trackingConfig\.vendors\)/);
-    expect(src).toMatch(/vendors\.includes\(/);
+    // A szűrés a közös, viselkedésre tesztelt függvényben él (soborbo-tracking/tests/
+    // consent-vendors.test.ts); itt az őrzendő, hogy a tábla tényleg azt hívja, a prop
+    // ÉS a build-env lista is odaér.
+    expect(src).toMatch(/visibleInventoryEntries\([\s\S]*?vendors,\s*tools:\s*trackingConfig\.vendors/);
   });
 });
